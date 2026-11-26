@@ -1,10 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { preferenceCategories, categoryDetails } from "@/lib/preference-categories";
+import { preferenceAggregate, scoreLabel } from "@/lib/map-scoring";
+import { lagosLgas } from "@/lib/lagos-lgas";
 import {
   completeness,
-  matchScore,
   type AdminSection,
   type Community,
   type Feedback,
@@ -13,7 +17,11 @@ import { useAdmin } from "./AdminStore";
 import AdminIcon from "./AdminIcon";
 import AdminEditor, { type Editor } from "./AdminEditor";
 import AdminMapPreview from "./AdminMapPreview";
+import { useComparisonStorage, type ComparisonSettings } from "./comparisonStorage";
 import styles from "./admin.module.css";
+import IncrementalList from "@/components/IncrementalList";
+
+const MapDataMap = dynamic(() => import("./MapDataMap"), { ssr: false, loading: () => <div className={styles.mapLoading}>Loading map…</div> });
 
 const headings: Record<AdminSection, { title: string; description: string }> = {
   overview: {
@@ -32,6 +40,7 @@ const headings: Record<AdminSection, { title: string; description: string }> = {
     title: "Map data",
     description: "Review scores before they go live.",
   },
+  research: { title: "Rate research", description: "" },
   feedback: {
     title: "Feedback",
     description: "Listen to the people using Commi.",
@@ -89,8 +98,10 @@ function Search({
 }
 
 export default function AdminDashboard({ section }: { section: AdminSection }) {
+  const router = useRouter();
   const {
     communities,
+    databaseStatus,
     publishedCommunities,
     preferences,
     feedback,
@@ -108,8 +119,15 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
   const [feedbackFilter, setFeedbackFilter] = useState("all");
   const [feedbackId, setFeedbackId] = useState(feedback[0]?.id);
   const [communityId, setCommunityId] = useState(communities[0]?.id);
-  const [selectedHeat, setSelectedHeat] = useState(["power", "roads"]);
-  const [includeDrafts, setIncludeDrafts] = useState(true);
+  const comparison = useComparisonStorage();
+  const compareSectionRef = useRef<HTMLElement>(null);
+  const selectedHeat = comparison.current.preferences;
+  const [choosingMapPreferences, setChoosingMapPreferences] = useState(false);
+  const [mapInteractive, setMapInteractive] = useState(false);
+  const compareIds = comparison.current.ids;
+  const [openComparePicker, setOpenComparePicker] = useState<number | null>(null);
+  const [compareQuery, setCompareQuery] = useState("");
+  const includeDrafts = comparison.current.includeDrafts;
   const enabled = preferences.filter(({ enabled }) => enabled);
   const heatIds = selectedHeat.filter((id) =>
     enabled.some((preference) => preference.id === id),
@@ -117,8 +135,10 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
   const published = publishedCommunities;
   const drafts = communities.filter(({ status }) => status === "draft");
   const unread = feedback.filter(({ status }) => status === "new");
+  const visibleCommunities = includeDrafts ? communities : published;
   const activeCommunity =
-    communities.find(({ id }) => id === communityId) ?? communities[0];
+    visibleCommunities.find(({ id }) => id === communityId) ?? visibleCommunities[0];
+  const hasComparison = heatIds.length > 0 && compareIds.every((id) => visibleCommunities.some((community) => community.id === id));
   const needle = query.trim().toLowerCase();
   const communityResults = communities.filter(
     (item) =>
@@ -143,10 +163,16 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
   const activeFeedback =
     feedbackResults.find(({ id }) => id === feedbackId) ?? feedbackResults[0];
 
+  function updateComparison(next: ComparisonSettings) {
+    const items = next.includeDrafts ? communities : publishedCommunities;
+    const first = items.find((item) => item.id === next.ids[0]);
+    const second = items.find((item) => item.id === next.ids[1]);
+    if (!comparison.update(next, first && second ? [`${first.name} · ${first.area}`, `${second.name} · ${second.area}`] : undefined)) notify("Could not save comparison in this browser.");
+  }
+
   function toggleHeat(id: string) {
-    setSelectedHeat((ids) =>
-      ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id],
-    );
+    const preferences = selectedHeat.includes(id) ? selectedHeat.filter((value) => value !== id) : [...selectedHeat, id];
+    updateComparison({ ...comparison.current, preferences });
   }
 
   function changePublication(community: Community) {
@@ -171,6 +197,7 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
               <th>Community</th>
               {!compact && <th>Area</th>}
               <th>Data coverage</th>
+              <th>Source</th>
               <th>Status</th>
               <th>
                 <span className={styles.srOnly}>Actions</span>
@@ -189,7 +216,7 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
                     <button
                       className={styles.communityName}
                       onClick={() =>
-                        setEditor({ kind: "community", id: community.id })
+                        router.push(`/admin/communities/${encodeURIComponent(community.id)}/edit`)
                       }
                     >
                       <span className={styles.communityIcon}>
@@ -197,6 +224,7 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
                       </span>
                       <span>
                         <strong>{community.name}</strong>
+                        {community.id.startsWith("db-") && <small>Review: {community.updated}</small>}
                         <small>
                           {compact ? community.area : "Lagos State"}
                         </small>
@@ -219,6 +247,7 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
                       </span>
                     </div>
                   </td>
+                  <td className={styles.mutedCell}>{community.source || "Not recorded"}</td>
                   <td>
                     <Status value={community.status} />
                   </td>
@@ -226,7 +255,7 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
                     <button
                       className={styles.rowButton}
                       onClick={() =>
-                        setEditor({ kind: "scores", id: community.id })
+                        router.push(`/admin/communities/${encodeURIComponent(community.id)}/scores`)
                       }
                       aria-label={`Edit ${community.name} scores`}
                     >
@@ -240,6 +269,51 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
         </table>
       </div>
     );
+  }
+
+  function communityCards(items: Community[]) {
+    return (
+      <div className={styles.communityGrid}>
+        {items.map((community) => {
+          const coverage = completeness(community, preferences);
+          const count = enabled.filter(({ id }) => community.scores[id] != null).length;
+          return (
+            <article className={styles.communityCard} key={community.id}>
+              <div className={styles.communityCardTop}>
+                <button className={styles.communityName} onClick={() => router.push(`/admin/communities/${encodeURIComponent(community.id)}/edit`)}>
+                  <span><strong>{community.name}</strong><small>{community.id.startsWith("db-") ? `Review: ${community.updated}` : community.area}</small></span>
+                </button>
+                <Status value={community.status} />
+              </div>
+              <div className={styles.communityCardCoverage}>
+                <span>Data coverage</span><strong>{coverage}%</strong>
+              </div>
+              <span className={styles.coverageTrack}><span style={{ width: `${coverage}%` }} /></span>
+              <div className={styles.communityCardFooter}>
+                <span>{count}/{enabled.length} preferences</span>
+                <button className={styles.textLink} onClick={() => router.push(`/admin/communities/${encodeURIComponent(community.id)}/scores`)} aria-label={`Edit ${community.name} scores`}>Edit scores <AdminIcon name="arrow" size={15} /></button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    );
+  }
+
+  function communityGroups(items: Community[], filtered = false) {
+    const groups = new Map<string, Community[]>(lagosLgas.map(([name]) => [name, []]));
+    for (const community of items) {
+      const name = community.area.trim() || "Unassigned";
+      groups.set(name, [...(groups.get(name) ?? []), community]);
+    }
+    return <div className={styles.communityGroups}>
+      {Array.from(groups.entries()).filter(([name, members]) => !filtered || (members.length > 0 || (statusFilter === "all" && (!needle || name.toLowerCase().includes(needle))))).sort(([a], [b]) => a.localeCompare(b)).map(([name, members]) => (
+        <details className={styles.communityGroup} key={name}>
+          <summary><strong>{name}</strong><span>{members.length} {members.length === 1 ? "community" : "communities"}</span></summary>
+          {members.length ? <IncrementalList key={`${name}:${query}:${statusFilter}`} items={members}>{(visible) => communityCards(visible)}</IncrementalList> : <p className={styles.groupEmpty}>No communities added yet.</p>}
+        </details>
+      ))}
+    </div>;
   }
 
   function feedbackStatusButton(
@@ -270,7 +344,6 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
             LAGOS STATE
           </div>
           <h1>{headings[section].title}</h1>
-          <p>{headings[section].description}</p>
         </div>
         {section === "preferences" ? (
           <button
@@ -286,7 +359,7 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
             disabled={!activeCommunity}
             onClick={() =>
               activeCommunity &&
-              setEditor({ kind: "scores", id: activeCommunity.id })
+              router.push(`/admin/communities/${encodeURIComponent(activeCommunity.id)}/scores`)
             }
           >
             <AdminIcon name="edit" size={17} />
@@ -380,7 +453,7 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
               <div className={styles.panelHeading}>
                 <div>
                   <h2>Map coverage</h2>
-                  <p>Published communities</p>
+
                 </div>
                 <span className={styles.smallTag}>Lagos</span>
               </div>
@@ -404,7 +477,7 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
               <div className={styles.panelHeading}>
                 <div>
                   <h2>Preference coverage</h2>
-                  <p>Communities with a recorded score</p>
+
                 </div>
                 <Link href="/admin/preferences" className={styles.textLink}>
                   Manage
@@ -476,8 +549,9 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
       )}
 
       {section === "communities" && (
-        <section className={styles.panel}>
-          <div className={styles.toolbar}>
+        <>
+          <section className={styles.filterSection} aria-label="Community filters">
+            <div className={styles.toolbar}>
             <div className={styles.tabs} aria-label="Community status">
               {[
                 ["all", "All communities", communities.length],
@@ -498,21 +572,32 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
             <Search
               value={query}
               onChange={setQuery}
-              placeholder="Search communities"
+              placeholder="Search communities or local governments"
             />
+            </div>
+          </section>
+          <section aria-label="Communities by state">
+          {databaseStatus !== "connected" && <p className={styles.placeNotice} role="status">{databaseStatus === "loading" ? "Loading communities…" : "Could not load communities. Start the Go API and refresh this page."}</p>}
+          <div className={styles.stateList}>
+            {[
+              { name: "Lagos", count: communities.length },
+              ...["Ekiti", "Ogun", "Ondo", "Osun", "Oyo"].map((name) => ({ name, count: 0 })),
+            ]
+              .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+              .filter(({ name }) => !needle || name.toLowerCase().includes(needle) || (name === "Lagos" && (communityResults.length > 0 || lagosLgas.some(([lga]) => lga.toLowerCase().includes(needle)))))
+              .map(({ name, count }) => (
+                <details className={styles.stateGroup} key={name}>
+                  <summary><strong>{name} State</strong><span>{count} {count === 1 ? "community" : "communities"}</span></summary>
+                  {name === "Lagos" ? (
+                    communityResults.length || (statusFilter === "all" && (!needle || name.toLowerCase().includes(needle) || lagosLgas.some(([lga]) => lga.toLowerCase().includes(needle)))) ? (
+                      communityGroups(communityResults, !name.toLowerCase().includes(needle) || !needle)
+                    ) : <Empty text="No communities found" />
+                  ) : <p className={styles.groupEmpty}>No communities added yet.</p>}
+                </details>
+              ))}
           </div>
-          {communityResults.length ? (
-            communityTable(communityResults)
-          ) : (
-            <Empty text="No communities found" />
-          )}
-          <div className={styles.tableFooter}>
-            <span>
-              {communityResults.length} of {communities.length} communities
-            </span>
-            <span>Lagos State</span>
-          </div>
-        </section>
+          </section>
+        </>
       )}
 
       {section === "preferences" && (
@@ -543,237 +628,155 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
             </span>
           </div>
           {preferenceResults.length ? (
-            <div className={styles.preferenceGrid}>
-              {preferenceResults.map((preference) => {
-                const count = communities.filter(
-                  ({ scores }) => scores[preference.id] != null,
-                ).length;
+            <div className={styles.preferenceCategories}>
+              {Array.from(new Set(preferenceResults.map((item) => item.category))).sort((a, b) => preferenceCategories.findIndex((c) => c.name === a) - preferenceCategories.findIndex((c) => c.name === b)).map((categoryName) => {
+                const items = preferenceResults.filter((item) => item.category === categoryName);
                 return (
-                  <article
-                    key={preference.id}
-                    className={`${styles.preferenceCard} ${!preference.enabled ? styles.preferenceDisabled : ""}`}
-                  >
-                    <div className={styles.preferenceTop}>
-                      <span className={styles.preferenceIcon}>
-                        <AdminIcon
-                          name={
-                            preference.category === "Mobility"
-                              ? "arrow"
-                              : preference.category === "Infrastructure"
-                                ? "preferences"
-                                : "pin"
-                          }
-                          size={20}
-                        />
-                      </span>
-                      <button
-                        role="switch"
-                        aria-checked={preference.enabled}
-                        aria-label={`Enable ${preference.label}`}
-                        className={styles.switch}
-                        onClick={() =>
-                          savePreference({
-                            ...preference,
-                            enabled: !preference.enabled,
-                          })
-                        }
-                      >
-                        <span />
-                      </button>
-                    </div>
-                    <button
-                      className={styles.preferenceEdit}
-                      onClick={() =>
-                        setEditor({ kind: "preference", id: preference.id })
-                      }
-                    >
-                      <h2>{preference.label}</h2>
-                      <AdminIcon name="edit" size={15} />
-                    </button>
-                    <p>{preference.category}</p>
-                    <div className={styles.preferenceBottom}>
-                      <span>
-                        {count} of {communities.length} communities
-                      </span>
-                      <span>{preference.enabled ? "Active" : "Paused"}</span>
-                    </div>
-                  </article>
+                  <details className={styles.communityGroup} key={categoryName} data-category={categoryDetails(categoryName)?.icon}>
+                    <summary className={styles.categorySummary}><span className={styles.categoryIcon}><AdminIcon name={categoryDetails(categoryName)?.icon ?? "preferences"} size={20} /></span><span className={styles.categoryTitle}><strong>{categoryName}</strong><small>{categoryDetails(categoryName)?.description}</small></span><span className={styles.categoryCount}>{items.length} {items.length === 1 ? "preference" : "preferences"}</span></summary>
+                    <IncrementalList key={`${categoryName}:${query}:${category}`} items={items}>{(visible) => <div className={styles.communityGrid}>
+                      {visible.map((preference) => {
+                        const count = communities.filter(({ scores }) => scores[preference.id] != null).length;
+                        return (
+                          <article key={preference.id} className={`${styles.communityCard} ${styles.preferenceCategoryCard} ${!preference.enabled ? styles.preferencePaused : ""}`}>
+                            <div className={styles.communityCardTop}>
+                              <button className={styles.communityName} onClick={() => setEditor({ kind: "preference", id: preference.id })}>
+                                <span><strong>{preference.label}</strong><small>{preference.enabled ? "Active" : "Paused"}</small></span>
+                              </button>
+                              <button type="button" role="switch" aria-checked={preference.enabled} aria-label={`Enable ${preference.label}`} className={styles.switch} onClick={() => savePreference({ ...preference, enabled: !preference.enabled })}><span /></button>
+                            </div>
+                            <div className={styles.communityCardFooter}>
+                              <span>{count} of {communities.length} communities</span>
+                              <button type="button" className={styles.textLink} onClick={() => setEditor({ kind: "preference", id: preference.id })} aria-label={`Edit ${preference.label}`}>Edit <AdminIcon name="arrow" size={15} /></button>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>}</IncrementalList>
+                  </details>
                 );
               })}
             </div>
           ) : (
-            <section className={styles.panel}>
-              <Empty text="No preferences found" />
-            </section>
+            <section className={styles.panel}><Empty text="No preferences found" /></section>
           )}
         </>
       )}
 
       {section === "map-data" && (
         <>
-          <section className={`${styles.panel} ${styles.mapDataPanel}`}>
-            <div className={styles.panelHeading}>
-              <div>
-                <h2>Match preview</h2>
-                <p>Select preferences to compare scores.</p>
-              </div>
-              <label className={styles.checkboxLabel}>
-                <input
-                  type="checkbox"
-                  checked={includeDrafts}
-                  onChange={(event) => setIncludeDrafts(event.target.checked)}
-                />
-                Include drafts
-              </label>
+          <section className={styles.mapToolbar} aria-label="Map filters">
+            <div className={styles.mapToolbarHeader}><div><h2>Explore map data</h2></div>
+              <label className={styles.checkboxLabel}><input type="checkbox" checked={includeDrafts} onChange={(event) => updateComparison({ ...comparison.current, includeDrafts: event.target.checked })} />Include drafts</label>
             </div>
             <div className={styles.mapDataControls}>
-              {heatIds.map((id) => (
-                <button
-                  key={id}
-                  className={styles.selectedChip}
-                  onClick={() => toggleHeat(id)}
-                  aria-label={`Remove ${preferences.find((item) => item.id === id)?.label} from preview`}
-                >
-                  {preferences.find((item) => item.id === id)?.label}
-                  <AdminIcon name="close" size={13} />
-                </button>
-              ))}
-              <label className={styles.addPreferenceSelect}>
-                <select
-                  aria-label="Add preview preference"
-                  value=""
-                  onChange={(event) => {
-                    if (event.target.value) toggleHeat(event.target.value);
-                  }}
-                >
-                  <option value="">+ Add preference</option>
-                  {enabled
-                    .filter(({ id }) => !heatIds.includes(id))
-                    .map(({ id, label }) => (
-                      <option key={id} value={id}>
-                        {label}
-                      </option>
-                    ))}
-                </select>
-              </label>
+              {heatIds.map((id) => <button key={id} className={styles.selectedChip} onClick={() => toggleHeat(id)} aria-label={`Remove ${preferences.find((item) => item.id === id)?.label} from preview`}>{preferences.find((item) => item.id === id)?.label}<AdminIcon name="close" size={13} /></button>)}
+              <button type="button" className={styles.mapAddPreference} aria-expanded={choosingMapPreferences} aria-controls="map-preference-picker" onClick={() => setChoosingMapPreferences((open) => !open)}>{choosingMapPreferences ? "Done" : "+ add"}</button>
+              {heatIds.length > 0 && <button type="button" className={styles.mapAddPreference} onClick={() => updateComparison({ ...comparison.current, preferences: [] })}>Reset</button>}
             </div>
-            <div className={styles.mapDataGrid}>
-              <div className={styles.mapDataMap}>
-                <AdminMapPreview
-                  communities={includeDrafts ? communities : published}
-                  selected={heatIds}
-                  activeId={activeCommunity?.id}
-                  onSelect={setCommunityId}
-                />
-                <div className={styles.previewLegend}>
-                  <span>Lower match</span>
-                  <span />
-                  <span>Higher match</span>
-                </div>
-              </div>
-              {activeCommunity && (
-                <div className={styles.communityInspector}>
-                  <label className={styles.field}>
-                    Community
-                    <select
-                      aria-label="Preview community"
-                      value={activeCommunity.id}
-                      onChange={(event) => setCommunityId(event.target.value)}
-                    >
-                      {communities.map(({ id, name }) => (
-                        <option key={id} value={id}>
-                          {name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <div className={styles.inspectorTitle}>
-                    <div>
-                      <h3>{activeCommunity.name}</h3>
-                      <p>{activeCommunity.area}, Lagos</p>
-                    </div>
-                    <Status value={activeCommunity.status} />
-                  </div>
-                  <div className={styles.matchScore}>
-                    <strong>
-                      {matchScore(activeCommunity, heatIds) ?? "?"}
-                      <span>
-                        {matchScore(activeCommunity, heatIds) !== null
-                          ? "%"
-                          : ""}
-                      </span>
-                    </strong>
-                    <div>
-                      <span>Preference match</span>
-                      <small>
-                        {!heatIds.length
-                          ? "Select a preference"
-                          : matchScore(activeCommunity, heatIds) === null
-                            ? "Selected data is incomplete"
-                            : "Equal weight per preference"}
-                      </small>
-                    </div>
-                  </div>
-                  <div className={styles.inspectorScores}>
-                    {heatIds.map((id) => (
-                      <div key={id}>
-                        <span>
-                          {preferences.find((item) => item.id === id)?.label}
-                        </span>
-                        <strong>
-                          {activeCommunity.scores[id] ?? "Unknown"}
-                        </strong>
-                      </div>
-                    ))}
-                  </div>
-                  <p className={styles.inspectorSource}>
-                    {activeCommunity.source || "No source recorded"}
-                  </p>
-                  <button
-                    className={styles.secondaryButton}
-                    onClick={() =>
-                      setEditor({ kind: "scores", id: activeCommunity.id })
-                    }
-                  >
-                    <AdminIcon name="edit" size={15} />
-                    Edit scores
-                  </button>
-                  <button
-                    className={styles.textButton}
-                    disabled={busy}
-                    onClick={() => changePublication(activeCommunity)}
-                  >
-                    {activeCommunity.status === "draft"
-                      ? "Publish in preview"
-                      : "Unpublish"}
-                    <AdminIcon name="arrow" size={15} />
-                  </button>
-                  {activeCommunity.published &&
-                    activeCommunity.status === "draft" && (
-                      <button
-                        className={styles.textButton}
-                        disabled={busy}
-                        onClick={() => unpublishCommunity(activeCommunity.id)}
-                      >
-                        Unpublish current version
-                      </button>
-                    )}
-                </div>
-              )}
-            </div>
-            <div className={styles.previewDisclaimer}>
-              Interface preview. Changes do not update the public map.
-            </div>
+            {choosingMapPreferences && <div id="map-preference-picker" className={styles.mapPreferencePicker} role="group" aria-label="Choose map preferences">
+              {enabled.map(({ id, label }) => <button key={id} type="button" className={styles.mapPreferenceOption} aria-pressed={heatIds.includes(id)} onClick={() => toggleHeat(id)}>{label}</button>)}
+            </div>}
           </section>
-          <section className={styles.panel}>
-            <div className={styles.panelHeading}>
-              <div>
-                <h2>Community data</h2>
-                <p>Missing scores remain unknown.</p>
+          <div className={styles.mapWorkspace}>
+            <section className={styles.mapCanvas} aria-label="Lagos community map">
+              <div className={styles.mapCanvasHeading}><div><strong>Lagos State</strong><span>{visibleCommunities.length} {visibleCommunities.length === 1 ? "community" : "communities"} shown</span></div><span className={styles.mapPreviewTag}>Preview</span></div>
+              <div className={styles.mapInteraction}><div inert={!mapInteractive}><MapDataMap communities={visibleCommunities} selected={heatIds} active={activeCommunity} onSelect={setCommunityId} onRate={(community) => router.push(`/admin/communities/${encodeURIComponent(community.id)}/scores`)} /></div>{!mapInteractive ? <button type="button" className={styles.mapInteractionOverlay} onClick={() => setMapInteractive(true)}><span>Click to interact with the map</span></button> : <button type="button" className={styles.mapInteractionDone} onClick={() => setMapInteractive(false)}>Done with map</button>}</div>
+              <div className={styles.mapKey}><span>Low <i className={styles.mapScoreGradient} /> High</span></div>
+            </section>
+            <section className={styles.mapInspectorCard} aria-label="Community details">
+              <div className={styles.mapInspectorHeading}><div><h2>Community details</h2></div></div>
+              {activeCommunity ? <>
+                <label className={styles.field}>Community<select aria-label="Preview community" value={activeCommunity.id} onChange={(event) => setCommunityId(event.target.value)}>{visibleCommunities.map(({ id, name, area }) => <option key={id} value={id}>{name} · {area}</option>)}</select></label>
+                <div className={styles.inspectorTitle}><div><h3>{activeCommunity.name}</h3><p>{activeCommunity.area}, Lagos</p></div><Status value={activeCommunity.status} /></div>
+
+                {activeCommunity.dataKind === "demo" && <p className={styles.compareDemo}>Simulated data</p>}
+                <div className={styles.inspectorScores}>{heatIds.length ? heatIds.map((id) => <div key={id}><span>{preferences.find((item) => item.id === id)?.label}</span><strong>{activeCommunity.scores[id] == null ? "Unknown" : `${activeCommunity.scores[id]}/100`}</strong></div>) : <p>No preferences selected.</p>}</div>
+                <button className={styles.primaryButton} onClick={() => router.push(`/admin/communities/${encodeURIComponent(activeCommunity.id)}/scores`)}><AdminIcon name="edit" size={15} />Edit scores</button>
+                <button className={styles.textButton} disabled={busy} onClick={() => changePublication(activeCommunity)}>{activeCommunity.status === "draft" ? "Publish in preview" : "Unpublish"}<AdminIcon name="arrow" size={15} /></button>
+                {activeCommunity.published && activeCommunity.status === "draft" && <button className={styles.textButton} disabled={busy} onClick={() => unpublishCommunity(activeCommunity.id)}>Unpublish current version</button>}
+              </> : <p className={styles.mapEmpty}>{databaseStatus === "loading" ? "Loading communities…" : "No communities to show. Include drafts or add a community."}</p>}
+            </section>
+          </div>
+          <p className={styles.mapPreviewNote}>Preview only. Browser-saved scores do not update the published map.</p>
+          <section ref={compareSectionRef} tabIndex={-1} className={styles.compareSection} aria-labelledby="compare-title">
+            <div className={styles.mapSectionHeading}>
+              <div><h2 id="compare-title">Compare communities</h2></div>
+              <div className={styles.compareActions}>
+              {hasComparison && <button type="button" className={styles.compareReset} onClick={() => { setOpenComparePicker(null); updateComparison({ ...comparison.current, ids: ["", ""] }); }}>Reset</button>}
+              <details className={styles.compareInfo}>
+                <summary title="How comparison works"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><circle cx="12" cy="8" r=".85" fill="currentColor" stroke="none" /></svg><span>How it works</span></summary>
+                <div><strong>How comparison works</strong><p>The aggregate is the equal-weight average of the selected preferences with scores. Unknown scores are excluded; check the coverage count.</p><p>Ratings: Very poor = 0, Poor = 25, Fair = 50, Good = 75, Excellent = 100. Other scores use the nearest rating label.</p><p>Scores and comparisons are stored in this browser.</p></div>
+              </details>
               </div>
             </div>
-            {communityTable(communities)}
+            <div className={styles.compareSelectors}>
+              {compareIds.map((id, index) => {
+                const selected = visibleCommunities.find((community) => community.id === id);
+                const options = visibleCommunities.filter((community) => `${community.name} ${community.area}`.toLowerCase().includes(compareQuery.trim().toLowerCase()));
+                const isOpen = openComparePicker === index;
+                return <div className={styles.comparePickerControl} key={index} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpenComparePicker(null); }} onKeyDown={(event) => { if (event.key === "Escape") { setOpenComparePicker(null); event.currentTarget.querySelector<HTMLButtonElement>("button")?.focus(); } }}>
+                  <span className={styles.comparePickerLabel}>{index === 0 ? "First community" : "Second community"}</span>
+                  <button type="button" className={styles.comparePickerButton} aria-expanded={isOpen} aria-controls={`compare-options-${index}`} onClick={() => { setCompareQuery(""); setOpenComparePicker(isOpen ? null : index); }}>
+                    <span>{selected ? `${selected.name} · ${selected.area}` : "Select a community"}</span><AdminIcon name="chevron" size={16} />
+                  </button>
+                  {isOpen && <div className={styles.compareDropdown} id={`compare-options-${index}`}>
+                    <label className={styles.compareDropdownSearch}><AdminIcon name="search" size={16} /><input type="search" autoFocus value={compareQuery} onChange={(event) => setCompareQuery(event.target.value)} placeholder="Search communities" aria-label={index === 0 ? "Search first community" : "Search second community"} /></label>
+                    <div className={styles.compareDropdownList} aria-label="Community choices">
+                      <IncrementalList key={`${index}:${compareQuery}`} items={[...options].sort((a, b) => a.area.localeCompare(b.area) || a.name.localeCompare(b.name))}>{(visible) => Array.from(new Set(visible.map((community) => community.area))).map((area) => (
+                        <section key={area} aria-label={`${area} local government`}>
+                          <h3 className={styles.compareDropdownGroup}>{area}</h3>
+                          {visible.filter((community) => community.area === area).map((community) => <button type="button" key={community.id} disabled={community.id === compareIds[1 - index]} className={styles.compareDropdownOption} onClick={() => { updateComparison({ ...comparison.current, ids: index === 0 ? [community.id, compareIds[1]] : [compareIds[0], community.id] }); setOpenComparePicker(null); }}><span>{community.name}</span></button>)}
+                        </section>
+                      ))}</IncrementalList>
+                      {!options.length && <p className={styles.compareDropdownEmpty}>No communities found.</p>}
+                    </div>
+                  </div>}
+                </div>;
+              })}
+            </div>
+            {compareIds.every((id) => visibleCommunities.some((community) => community.id === id)) ? (
+              heatIds.length ? <div className={styles.compareResults}>
+                {compareIds.map((id) => {
+                  const community = visibleCommunities.find((item) => item.id === id)!;
+                  const result = preferenceAggregate(community, heatIds);
+                  const aggregate = result.score;
+                  return <article className={styles.compareResult} key={id}>
+                    {community.dataKind === "demo" && <span className={styles.compareDemo}>Simulated data</span>}
+                    <div className={styles.compareAggregate}>{aggregate === null ? "Unknown" : <>{aggregate}<span> / 100</span></>}</div>
+                    <p className={styles.compareCoverage}>{result.count} of {result.total} selected preferences scored</p>
+                    <details className={styles.compareDetails}><summary>Show more details</summary><div>{heatIds.map((preferenceId) => {
+                      const score = community.scores[preferenceId];
+                      return <div key={preferenceId}><span>{preferences.find((item) => item.id === preferenceId)?.label}</span><strong>{scoreLabel(score)}{score != null && Number.isFinite(score) ? ` (${score}/100)` : ""}</strong></div>;
+                    })}</div></details>
+                  </article>;
+                })}
+              </div> : <p className={styles.compareEmpty}>Select preferences above to compare their scores.</p>
+            ) : null}
+            {compareIds.every((id) => visibleCommunities.some((community) => community.id === id)) && heatIds.length > 0 && <p className={styles.compareMethod}>Equal-weight average of available scores; unknown preferences are excluded.</p>}
           </section>
+          {comparison.history.length > 0 && <section className={styles.comparisonHistory} aria-labelledby="history-title">
+            <div className={styles.mapSectionHeading}><div><h2 id="history-title">Comparison history</h2></div></div>
+            <div className={styles.comparisonHistoryList}>
+              {comparison.history.map((entry) => {
+                const availableItems = entry.includeDrafts ? communities : publishedCommunities;
+                const available = entry.ids.every((id) => availableItems.some((item) => item.id === id));
+                return <div className={styles.comparisonHistoryRow} key={entry.key}>
+                  <button type="button" className={styles.comparisonHistoryOpen} disabled={!available} onClick={() => {
+                    if (!comparison.restore(entry)) { notify("Could not restore comparison."); return; }
+                    setOpenComparePicker(null);
+                    requestAnimationFrame(() => { compareSectionRef.current?.focus({ preventScroll: true }); compareSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); });
+                  }}>
+                    <strong>{entry.names[0]} <span>vs</span> {entry.names[1]}</strong>
+                    <small>{entry.preferences.length} {entry.preferences.length === 1 ? "preference" : "preferences"} · {new Date(entry.savedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}{!available ? " · Community unavailable" : ""}</small>
+                  </button>
+                  <button type="button" className={styles.comparisonHistoryClear} aria-label={`Clear comparison ${entry.names[0]} and ${entry.names[1]}`} onClick={() => { if (!comparison.remove(entry.key)) notify("Could not remove comparison."); }}>Clear</button>
+                </div>;
+              })}
+            </div>
+            <p className={styles.compareMethod}>History is saved in this browser. Reopened comparisons use current scores.</p>
+          </section>}
+          <section className={styles.mapCommunitySection}><div className={styles.mapSectionHeading}><div><h2>Community data</h2></div><Link href="/admin/communities" className={styles.textLink}>Manage communities <AdminIcon name="arrow" size={15} /></Link></div>{communityGroups(communities)}</section>
         </>
       )}
 
@@ -804,7 +807,7 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
           {feedbackResults.length ? (
             <div className={styles.inboxGrid}>
               <div className={styles.messageList} aria-label="Messages">
-                {feedbackResults.map((item) => (
+                <IncrementalList key={`${query}:${feedbackFilter}`} items={feedbackResults}>{(visible) => visible.map((item) => (
                   <button
                     key={item.id}
                     className={`${styles.messageItem} ${activeFeedback?.id === item.id ? styles.messageActive : ""}`}
@@ -826,7 +829,7 @@ export default function AdminDashboard({ section }: { section: AdminSection }) {
                       </span>
                     </span>
                   </button>
-                ))}
+                ))}</IncrementalList>
               </div>
               {activeFeedback && (
                 <article className={styles.messageDetail}>

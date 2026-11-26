@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { latLngBounds } from "leaflet";
-import { MapContainer, TileLayer, ZoomControl, useMap } from "react-leaflet";
+import { MapContainer, ZoomControl, useMap } from "react-leaflet";
 import StateBoundary from "./StateBoundary";
 import MapPreloader from "./MapPreloader";
-import DemoHeatmap from "./DemoHeatmap";
-import { mapTiles, type MapLocation, type MapView } from "@/lib/locations";
+import ScoreMarkers from "./ScoreMarkers";
+import ScoreHeatmap from "./ScoreHeatmap";
+import VectorBasemap from "./VectorBasemap";
+import type { Community } from "@/lib/admin";
+import { type MapLocation, type MapView } from "@/lib/locations";
 import "leaflet/dist/leaflet.css";
 import styles from "@/app/map/[location]/map.module.css";
 
@@ -47,10 +50,16 @@ export default function InteractiveMap({
   location,
   view,
   selected,
+  communities,
+  isBookmarked,
+  onBookmark,
 }: {
   location: MapLocation;
   view: MapView;
   selected: string[];
+  communities: Community[];
+  isBookmarked: (id: string) => boolean;
+  onBookmark: (community: Community) => void;
 }) {
   const [tileError, setTileError] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -70,27 +79,10 @@ export default function InteractiveMap({
         scrollWheelZoom={false}
         attributionControl
       >
-        <TileLayer
-          key={attempt}
-          url={mapTiles.url}
-          attribution={mapTiles.attribution}
-          bounds={location.bounds}
-          noWrap
-          updateWhenIdle
-          updateWhenZooming={false}
-          keepBuffer={1}
-          maxNativeZoom={16}
-          maxZoom={19}
-          eventHandlers={{
-            load: () => setLoading(false),
-            tileerror: () => {
-              setTileError(true);
-              setLoading(false);
-            },
-          }}
-        />
+        <VectorBasemap key={attempt} onLoading={setLoading} onError={setTileError} />
         <MapFocus view={view} />
-        <DemoHeatmap selected={selected} />
+        <ScoreHeatmap communities={communities} selected={selected} />
+        <ScoreMarkers communities={communities} selected={selected} isBookmarked={isBookmarked} onBookmark={onBookmark} />
         <StateBoundary slug={location.slug} />
         <ZoomControl position="bottomright" />
         <ResetView view={view} />

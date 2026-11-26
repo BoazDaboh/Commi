@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import AdminDashboard from "@/components/admin/AdminDashboard";
+import MapStatePicker from "@/components/admin/MapStatePicker";
 import { adminNavigation } from "@/lib/admin";
+import ResearchFeed from "@/components/maps/ResearchFeed";
 
 export function generateStaticParams() {
   return adminNavigation
@@ -18,5 +20,5 @@ export default async function AdminSectionPage({
     ({ id }) => id === section && id !== "overview",
   );
   if (!entry) notFound();
-  return <AdminDashboard section={entry.id} />;
+  return entry.id === "map-data" ? <MapStatePicker /> : entry.id === "research" ? <ResearchFeed embedded /> : <AdminDashboard section={entry.id} />;
 }

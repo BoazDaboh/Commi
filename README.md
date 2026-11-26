@@ -23,8 +23,11 @@ listings. Listings may be considered in a future expansion.
 
 ## Project status
 
-In active development. Features described here are planned
-and may change as research and implementation progress.
+In active development. The maps, comparison tools, research feed and admin are previews. Research feed entries and some scores are simulated; research publishing and moderation are not connected yet. Availability and coverage vary by state.
+
+## Local development
+
+Install the web dependencies with `npm install` and start the web app with `npm run dev`. The local Go API is in `api/` and can be started from that directory with `go run ./cmd/api` after setting up PostgreSQL. See [local database setup](docs/commi-local-database-setup.sql) and [accounts and admin access](docs/accounts-and-admin.md). Copy `.env.example` to `.env.local` and configure the required values; never commit credentials.
 
 ## Data approach
 

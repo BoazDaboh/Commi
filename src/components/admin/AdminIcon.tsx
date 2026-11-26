@@ -1,10 +1,12 @@
 import type { CSSProperties } from "react";
 
 export type IconName =
+  | "refresh"
   | "overview"
   | "communities"
   | "preferences"
   | "map-data"
+  | "research"
   | "feedback"
   | "arrow"
   | "external"
@@ -16,9 +18,19 @@ export type IconName =
   | "check"
   | "pin"
   | "edit"
-  | "layers";
+  | "layers"
+  | "power" | "water" | "roads" | "safety" | "essentials" | "care" | "nature";
 
 const paths: Record<IconName, React.ReactNode> = {
+  refresh: <><path d="M20 7v5h-5M4 17v-5h5" /><path d="M5.5 9a7 7 0 0 1 12-2l2.5 5M18.5 15a7 7 0 0 1-12 2L4 12" /></>,
+  research: <><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5" /></>,
+  power: <path d="M13 2 5 13h6l-1 9 9-12h-6z" />,
+  water: <><path d="M12 3c-2 4-6 7-6 11a6 6 0 0 0 12 0c0-4-4-7-6-11Z" /><path d="M9 15c.3 1.3 1.2 2 2.5 2.3" /></>,
+  roads: <><path d="M8 3 3 21M16 3l5 18M12 3v4m0 4v3m0 4v3" /></>,
+  safety: <><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5z" /><path d="m9 12 2 2 4-4" /></>,
+  essentials: <><path d="M4 9h16l-1 11H5L4 9Zm-1 0 2-5h14l2 5M9 13v7m6-7v7" /></>,
+  care: <><path d="M4 20V6h16v14M2 20h20M9 6V3h6v3" /><path d="M12 9v6m-3-3h6" /></>,
+  nature: <><path d="M20 4C10 4 5 8 5 14a5 5 0 0 0 5 5c6 0 10-5 10-15Z" /><path d="M4 21c3-5 6-8 12-11" /></>,
   overview: (
     <>
       <rect x="3" y="3" width="7" height="7" rx="1.5" />

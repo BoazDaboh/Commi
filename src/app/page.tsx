@@ -1,14 +1,17 @@
 import CitySearch from "@/components/CitySearch";
 import FeedbackForm from "@/components/FeedbackForm";
+import HomeScroll from "@/components/HomeScroll";
 import styles from "./page.module.css";
 
 export default function Home() {
   return (
     <>
+      <HomeScroll />
       <a href="#main" className={styles.skip}>
         Skip to content
       </a>
       <main id="main">
+        <div className={styles.coverageNotice}>Commi is starting in Southwest Nigeria. More states are coming soon.</div>
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={styles.heroBox}>
             <header className={styles.header}>
@@ -18,6 +21,7 @@ export default function Home() {
               <nav aria-label="Main navigation">
                 <a href="#about">About</a>
                 <a href="#how-it-works">How it works</a>
+                <a href="/commi-research" className={styles.contributeLink}>Research ↗</a>
               </nav>
               <a href="#feedback" className={styles.headerLink}>
                 Let’s talk <span aria-hidden="true">↗</span>
@@ -136,13 +140,13 @@ export default function Home() {
         <a href="#" className={styles.footerBrand}>
           commi<span>.</span>
         </a>
-        <a
+        <div className={styles.footerLinks}><a href="/admin-login">Admin ↗</a><a
           href="https://github.com/BoazDaboh/Commi"
           target="_blank"
           rel="noopener noreferrer"
         >
           Follow the build ↗
-        </a>
+        </a></div>
       </footer>
     </>
   );

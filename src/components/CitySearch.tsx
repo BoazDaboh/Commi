@@ -24,7 +24,7 @@ export default function CitySearch() {
       setResult("Only Lagos is available for now.");
       return;
     }
-    router.push(`/map/${location.slug}`);
+    router.push(`/map/${location.slug}?preferences=1`);
   }
 
   return (

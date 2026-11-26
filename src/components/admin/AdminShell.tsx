@@ -1,18 +1,28 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { adminNavigation, type AdminWorkspace } from "@/lib/admin";
 import { AdminProvider, useAdmin } from "./AdminStore";
 import AdminIcon from "./AdminIcon";
 import styles from "./admin.module.css";
+import AccountMenuButton from "@/components/AccountMenuButton";
 
 function Workspace({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [history, setHistory] = useState({ back: false, forward: false });
+  useEffect(() => {
+    const nav = (window as Window & { navigation?: EventTarget & { canGoBack: boolean; canGoForward: boolean } }).navigation;
+    let frame = 0;
+    const update = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => setHistory({ back: nav?.canGoBack ?? window.history.length > 1, forward: nav?.canGoForward ?? false })); };
+    update(); nav?.addEventListener("currententrychange", update); window.addEventListener("popstate", update);
+    return () => { cancelAnimationFrame(frame); nav?.removeEventListener("currententrychange", update); window.removeEventListener("popstate", update); };
+  }, []);
   const { feedback, notice, notify, error } = useAdmin();
-  const active = adminNavigation.find(({ href }) => href === pathname);
+  const active = adminNavigation.find(({ href }) => href === pathname) ?? adminNavigation.find(({ href }) => href !== "/admin" && pathname.startsWith(`${href}/`));
+  const communityEditor = /^\/admin\/communities\/[^/]+\/(edit|scores)$/.test(pathname);
   const unread = feedback.filter(({ status }) => status === "new").length;
 
   return (
@@ -77,14 +87,11 @@ function Workspace({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className={styles.sidebarBottom}>
+          <AccountMenuButton className={styles.adminLogout} />
           <Link href="/map/lagos" className={styles.publicLink}>
             <AdminIcon name="external" />
             <span>Open public map</span>
           </Link>
-          <div className={styles.previewNote}>
-            <span className={styles.previewDot} />
-            Interface preview<p>Sample data. Changes reset on refresh.</p>
-          </div>
           <div className={styles.workspaceFooter}>
             <span className={styles.avatar}>C</span>
             <div>
@@ -106,14 +113,15 @@ function Workspace({ children }: { children: ReactNode }) {
             >
               <AdminIcon name="menu" />
             </button>
+            <nav className={styles.windowHistory} aria-label="Page navigation">
+              <button type="button" className={styles.iconButton} aria-label="Go back" title="Back" disabled={!history.back} onClick={() => window.history.back()}><AdminIcon name="arrow" size={17} style={{ transform: "rotate(180deg)" }} /></button>
+              <button type="button" className={styles.iconButton} aria-label="Refresh page" title="Refresh" onClick={() => window.location.reload()}><AdminIcon name="refresh" size={17} /></button>
+              <button type="button" className={styles.iconButton} aria-label="Go forward" title="Forward" disabled={!history.forward} onClick={() => window.history.forward()}><AdminIcon name="arrow" size={17} /></button>
+            </nav>
             <span>Workspace</span>
             <span className={styles.breadcrumbSlash}>/</span>
-            <strong>{active?.label ?? "Admin"}</strong>
+            {communityEditor ? <><Link href="/admin/communities" className={styles.breadcrumbLink}>Communities</Link><span className={styles.breadcrumbSlash}>/</span><strong>{pathname.endsWith("/scores") ? "Scores" : "Edit"}</strong></> : pathname === "/admin/map-data/lagos" ? <><Link href="/admin/map-data" className={styles.breadcrumbLink}>Map data</Link><span className={styles.breadcrumbSlash}>/</span><strong>Lagos</strong></> : <strong>{active?.label ?? "Admin"}</strong>}
           </div>
-          <span className={styles.demoBadge}>
-            <span />
-            Demo workspace
-          </span>
         </header>
         <main id="admin-content" className={styles.main}>
           {children}

@@ -1,5 +1,5 @@
 export type AdminSection =
-  "overview" | "communities" | "preferences" | "map-data" | "feedback";
+  "overview" | "communities" | "preferences" | "map-data" | "research" | "feedback";
 export type Community = {
   id: string;
   name: string;
@@ -42,6 +42,7 @@ export const adminNavigation: {
   { id: "communities", label: "Communities", href: "/admin/communities" },
   { id: "preferences", label: "Preferences", href: "/admin/preferences" },
   { id: "map-data", label: "Map data", href: "/admin/map-data" },
+  { id: "research", label: "Rate research", href: "/admin/research" },
   { id: "feedback", label: "Feedback", href: "/admin/feedback" },
 ];
 export function completeness(community: Community, preferences: Preference[]) {

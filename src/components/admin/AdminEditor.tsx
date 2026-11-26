@@ -7,6 +7,8 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { preferenceCategories, categoryDetails } from "@/lib/preference-categories";
+import { lagosLgas } from "@/lib/lagos-lgas";
 import type { Community, Preference } from "@/lib/admin";
 import { useAdmin } from "./AdminStore";
 import AdminIcon from "./AdminIcon";
@@ -84,28 +86,21 @@ function Drawer({
   );
 }
 
-function CommunityForm({
+export function CommunityForm({
   community,
   onClose,
 }: {
   community?: Community;
   onClose: () => void;
 }) {
-  const { communities, saveCommunity, deleteCommunity, busy } = useAdmin();
+  const { saveCommunity, busy } = useAdmin();
   const [error, setError] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const name = String(data.get("name")).trim();
-    if (
-      !name ||
-      communities.some(
-        (item) =>
-          item.id !== community?.id &&
-          item.name.toLowerCase() === name.toLowerCase(),
-      )
-    ) {
-      setError("Use a unique community name.");
+    if (!name) {
+      setError("Enter a community name.");
       return;
     }
     const area = String(data.get("area")).trim();
@@ -144,13 +139,13 @@ function CommunityForm({
         </label>
         <label className={styles.field}>
           Local government area
-          <input
-            name="area"
-            placeholder="e.g. Ikeja"
-            defaultValue={community?.area}
-            required
-            maxLength={80}
-          />
+          <select name="area" defaultValue={community?.area ?? ""} required>
+            <option value="">Select local government</option>
+            {community?.area && !lagosLgas.some(([name]) => name === community.area) && (
+              <option value={community.area}>{community.area}</option>
+            )}
+            {lagosLgas.map(([name]) => <option key={name} value={name}>{name}</option>)}
+          </select>
         </label>
         <label className={styles.field}>
           State
@@ -184,9 +179,6 @@ function CommunityForm({
             />
           </label>
         </div>
-        <p className={styles.fieldHint}>
-          Enter Lagos coordinates. Boundary editing comes later.
-        </p>
         {error && (
           <p className={styles.formError} role="alert">
             {error}
@@ -194,23 +186,6 @@ function CommunityForm({
         )}
       </div>
       <div className={styles.drawerFooter}>
-        {community && (
-          <button
-            type="button"
-            disabled={busy}
-            className={styles.textButton}
-            style={{ marginRight: "auto", color: "var(--accent)" }}
-            onClick={async () => {
-              if (
-                window.confirm(`Delete ${community.name} from this preview?`)
-              ) {
-                if (await deleteCommunity(community.id)) onClose();
-              }
-            }}
-          >
-            Delete
-          </button>
-        )}
         <button
           type="button"
           className={styles.secondaryButton}
@@ -277,11 +252,9 @@ function PreferenceForm({
           <select
             name="category"
             aria-label="Category"
-            defaultValue={preference?.category ?? "Infrastructure"}
+            defaultValue={preference?.category ?? preferenceCategories[0].name}
           >
-            <option>Infrastructure</option>
-            <option>Mobility</option>
-            <option>Environment & amenities</option>
+            {preferenceCategories.map(({ name }) => <option key={name}>{name}</option>)}
           </select>
         </label>
         <div className={styles.infoBlock}>
@@ -321,103 +294,95 @@ function PreferenceForm({
   );
 }
 
-function ScoresForm({
+export function ScoresForm({
   community,
-  onClose,
 }: {
   community: Community;
   onClose: () => void;
 }) {
-  const { preferences, saveCommunity, busy } = useAdmin();
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const scores = { ...community.scores };
-    preferences
-      .filter(({ enabled }) => enabled)
-      .forEach(({ id }) => {
-        const value = String(data.get(`score-${id}`) ?? "").trim();
-        scores[id] = value === "" ? null : Number(value);
-      });
-    const saved = await saveCommunity({
-      ...community,
-      scores,
-      source: String(data.get("source")).trim(),
-      dataKind: String(data.get("dataKind")) as Community["dataKind"],
-      status: "draft",
-      updated: "Just now",
-    });
-    if (saved) onClose();
+  const { preferences, saveScoresPreview } = useAdmin();
+  const [scores, setScores] = useState<Record<string, number | null>>({ ...community.scores });
+  const [source, setSource] = useState(community.source);
+  const [saveState, setSaveState] = useState("Saved in this browser");
+  const enabledPreferences = preferences.filter(({ enabled }) => enabled);
+  const categories = Array.from(new Set(enabledPreferences.map(({ category }) => category))).sort((a, b) => preferenceCategories.findIndex((c) => c.name === a) - preferenceCategories.findIndex((c) => c.name === b));
+  const choices = [
+    { value: 0, label: "Very poor" },
+    { value: 25, label: "Poor" },
+    { value: 50, label: "Fair" },
+    { value: 75, label: "Good" },
+    { value: 100, label: "Excellent" },
+  ];
+  async function save(nextScores: Record<string, number | null>, nextSource: string) {
+    setSaveState("Saving…");
+    const saved = await saveScoresPreview({ ...community, scores: nextScores, source: nextSource, dataKind: community.dataKind, status: "draft" });
+    setSaveState(saved ? "Saved in this browser" : "Could not save");
+  }
+  function choose(id: string, value: number | null) {
+    const nextScores = { ...scores, [id]: value };
+    setScores(nextScores);
+    void save(nextScores, source);
   }
   return (
-    <form onSubmit={submit} className={styles.drawerForm}>
-      <div className={styles.drawerFields}>
-        <div className={styles.infoBlock}>
-          <AdminIcon name="map-data" />
-          <div>
-            <strong>Interface preview</strong>
-            <p>Changes stay in this tab and reset on refresh.</p>
-          </div>
+    <div className={styles.scorePage}>
+      <div className={styles.scorePageContent}>
+        <p className={styles.scoreSaveStatus} role="status">{saveState} · Scores are not yet stored in PostgreSQL{community.dataKind === "demo" ? " · Simulated scores" : ""}</p>
+        <div className={styles.scoreLayout}>
+        <div className={styles.scorePreferenceColumn}>
+
+        {categories.map((category) => (
+          <details className={`${styles.scoreCategory} ${styles.communityGroup}`} key={category} data-category={categoryDetails(category)?.icon}>
+            <summary className={styles.categorySummary}>
+              <span className={styles.categoryIcon}><AdminIcon name={categoryDetails(category)?.icon ?? "preferences"} size={20} /></span>
+              <span className={styles.categoryTitle}><strong>{category}</strong><small>{categoryDetails(category)?.description}</small></span>
+              <span className={styles.categoryCount}>{enabledPreferences.filter((item) => item.category === category && scores[item.id] != null).length} / {enabledPreferences.filter((item) => item.category === category).length} rated</span>
+            </summary>
+            <div className={styles.scoreCategoryContent}>
+            {enabledPreferences.filter((preference) => preference.category === category).map(({ id, label }) => {
+              const current = scores[id];
+              const legacy = current != null && !choices.some(({ value }) => value === current);
+              return (
+                <fieldset className={styles.scoreChoiceField} key={id}>
+                  <div className={styles.scoreChoiceHeading}>
+                    <legend>{label}</legend>
+                    <span>{current == null ? "Unknown" : `${current} / 100`}</span>
+                  </div>
+                  <div className={styles.scoreChoices}>
+                    {choices.map(({ value, label: choiceLabel }) => (
+                      <button key={value} type="button" className={styles.scoreChoice} aria-pressed={current === value} aria-label={`${label}: ${value}, ${choiceLabel}`} onClick={() => choose(id, current === value ? null : value)}>
+                        <span><strong>{value}</strong><small>{choiceLabel}</small></span>
+                      </button>
+                    ))}
+                  </div>
+                  {legacy && <p className={styles.scoreLegacy}>Existing score: {current}. Choose a rating to change it.</p>}
+                  {current != null && <button type="button" className={styles.scoreClear} onClick={() => choose(id, null)}>Clear rating</button>}
+                </fieldset>
+              );
+            })}
+            </div>
+          </details>
+        ))}
+        {!enabledPreferences.length && <p className={styles.fieldHint}>Enable a preference to add scores.</p>}
         </div>
+        <aside className={styles.scoreSourceSection} aria-label="Research note">
+        <span className={styles.notePin} aria-hidden="true" />
         <label className={styles.field}>
-          Data type
-          <select
-            name="dataKind"
-            aria-label="Data type"
-            defaultValue={community.dataKind}
-          >
-            <option value="demo">Demo data</option>
-            <option value="research">Research data</option>
-          </select>
-        </label>
-        <label className={styles.field}>
-          Source or research note
+          Research note
           <textarea
             name="source"
-            rows={2}
+            rows={7}
             placeholder="Where did the data come from?"
-            defaultValue={community.source}
+            value={source}
+            onChange={(event) => setSource(event.target.value)}
+            onBlur={() => { if (source !== community.source) void save(scores, source); }}
             maxLength={1000}
           />
         </label>
-        <div className={styles.scoreEditorHeader}>
-          <span>Preference</span>
-          <span>Score / 100</span>
+
+        </aside>
         </div>
-        {preferences
-          .filter(({ enabled }) => enabled)
-          .map(({ id, label }) => (
-            <label key={id} className={styles.scoreField}>
-              <span>{label}</span>
-              <input
-                aria-label={`${label} score`}
-                name={`score-${id}`}
-                type="number"
-                min="0"
-                max="100"
-                step="1"
-                placeholder="Unknown"
-                defaultValue={community.scores[id] ?? ""}
-              />
-            </label>
-          ))}
-        {!preferences.some(({ enabled }) => enabled) && (
-          <p className={styles.fieldHint}>Enable a preference to add scores.</p>
-        )}
       </div>
-      <div className={styles.drawerFooter}>
-        <button
-          type="button"
-          className={styles.secondaryButton}
-          onClick={onClose}
-        >
-          Cancel
-        </button>
-        <button type="submit" disabled={busy} className={styles.primaryButton}>
-          Save draft
-        </button>
-      </div>
-    </form>
+    </div>
   );
 }
 

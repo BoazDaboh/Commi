@@ -2,6 +2,7 @@
 
 import styles from "@/app/map/[location]/map.module.css";
 import { preferences } from "@/lib/preferences";
+import IncrementalList from "@/components/IncrementalList";
 
 type Props = {
   selected: string[];
@@ -27,7 +28,7 @@ export default function PreferencePicker({ selected, onChange }: Props) {
         role="group"
         aria-labelledby="preferences-title"
       >
-        {preferences.map(({ id, label }) => (
+        <IncrementalList items={preferences}>{(visible) => visible.map(({ id, label }) => (
           <button
             key={id}
             type="button"
@@ -37,7 +38,7 @@ export default function PreferencePicker({ selected, onChange }: Props) {
           >
             <span>{label}</span>
           </button>
-        ))}
+        ))}</IncrementalList>
       </div>
     </section>
   );

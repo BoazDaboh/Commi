@@ -1,4 +1,6 @@
+import candidates from "@/data/lagos-community-candidates.json";
 import { preferences as mapPreferences } from "@/lib/preferences";
+import { categoryForPreference } from "@/lib/preference-categories";
 import type { AdminWorkspace, Community } from "./admin";
 
 const samples = [
@@ -57,7 +59,7 @@ const samples = [
     published: false,
   },
 ];
-const communities: Community[] = samples.map((sample) => ({
+const sampleCommunities: Community[] = samples.map((sample) => ({
   ...sample,
   scores: { ...sample.scores } as Record<string, number>,
   status: sample.published ? "published" : "draft",
@@ -65,23 +67,24 @@ const communities: Community[] = samples.map((sample) => ({
   updated: "Sample data",
   dataKind: "demo",
 }));
-const infrastructure = new Set([
-  "power",
-  "roads",
-  "drainage",
-  "internet",
-  "water",
-  "waste",
-  "lighting",
-]);
-const mobility = new Set([
-  "commute",
-  "transport",
-  "walkability",
-  "traffic",
-  "parking",
-]);
-
+// Place-point matches are provisional and do not imply verified community borders.
+const normalize = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/phasei$/, "phase1");
+const communities: Community[] = [
+  ...sampleCommunities,
+  ...candidates.filter((place) => !sampleCommunities.some((sample) => normalize(sample.name) === normalize(place.name) && sample.area === place.area)).map((place): Community => ({
+    id: `osm-${place.id}`,
+    name: place.name,
+    area: place.area,
+    latitude: place.latitude,
+    longitude: place.longitude,
+    status: "draft",
+    scores: {},
+    source: "OpenStreetMap place; LGA matched from GRID3 boundary (provisional)",
+    updated: "Location needs review",
+    dataKind: "demo",
+    published: false,
+  })),
+];
 export const demoWorkspace: AdminWorkspace = {
   communities,
   publishedCommunities: communities
@@ -89,11 +92,7 @@ export const demoWorkspace: AdminWorkspace = {
     .map((community) => ({ ...community, scores: { ...community.scores } })),
   preferences: mapPreferences.map((preference) => ({
     ...preference,
-    category: infrastructure.has(preference.id)
-      ? "Infrastructure"
-      : mobility.has(preference.id)
-        ? "Mobility"
-        : "Environment & amenities",
+    category: categoryForPreference(preference.id),
     enabled: true,
   })),
   feedback: [
