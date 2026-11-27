@@ -1,0 +1,22 @@
+export const ogunLgas = [
+  "Abeokuta North",
+  "Abeokuta South",
+  "Ado Odo/Ota",
+  "Ewekoro",
+  "Ifo",
+  "Ijebu East",
+  "Ijebu North",
+  "Ijebu North East",
+  "Ijebu Ode",
+  "Ikenne",
+  "Imeko Afon",
+  "Ipokia",
+  "Obafemi Owode",
+  "Odeda",
+  "Odogbolu",
+  "Ogun Waterside",
+  "Remo North",
+  "Shagamu",
+  "Yewa North",
+  "Yewa South"
+] as const;

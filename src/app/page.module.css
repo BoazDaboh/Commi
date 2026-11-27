@@ -9,7 +9,7 @@
   border-radius: 8px;
 }
 .coverageNotice { padding: 11px 20px; background: #fff1ea; color: #963f25; text-align: center; font-size: 12px; font-weight: 600; }
-.header nav .contributeLink { color: #ff805d; font-weight: 700; }
+.header > nav .contributeLink { color: #ff805d; font-weight: 700; }
 .skip:focus {
   top: 15px;
 }
@@ -61,14 +61,14 @@
 .footerBrand span {
   color: #f25b37;
 }
-.header nav {
+.header > nav {
   display: flex;
   gap: 32px;
   margin-left: 55px;
   font-size: 12px;
   color: #c1c1c1;
 }
-.header nav a:hover,
+.header > nav a:hover,
 .headerLink:hover {
   color: #ff967a;
 }
@@ -320,6 +320,8 @@
   font-size: 37px;
   margin-top: 0;
 }
+.coffeeLink { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--accent); font-size: 14px; font-weight: 700; }
+.coffeeLink:hover { color: var(--accent-hover); }
 .feedbackForm {
   min-width: 0;
   padding-top: 6px;
@@ -369,7 +371,7 @@
 .feedbackActions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 20px;
 }
 .feedbackActions > p {
@@ -432,12 +434,12 @@
   .brand {
     font-size: 31px;
   }
-  .header nav {
+  .header > nav {
     display: flex;
     margin-left: auto;
     gap: 0;
   }
-  .header nav a:not(.contributeLink) { display: none; }
+  .header > nav a:not(.contributeLink) { display: none; }
   .headerLink {
     font-size: 10px;
     padding: 10px 14px;
@@ -564,3 +566,7 @@
     padding-bottom: 20px;
   }
 }
+
+/* Shared action styling */
+.searchForm button, .feedbackActions button { background: var(--action); color: #fff; }
+.searchForm button:hover, .feedbackActions button:hover { background: var(--action-hover); }

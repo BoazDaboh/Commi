@@ -4,6 +4,7 @@ import type { Feature, MultiPolygon, Polygon as GeoJSONPolygon } from "geojson";
 import type { LatLngTuple } from "leaflet";
 import { GeoJSON, Polygon } from "react-leaflet";
 import lagos from "@/data/boundaries/lagos.json";
+import southwest from "@/data/boundaries/southwest.json";
 import styles from "@/app/map/[location]/map.module.css";
 
 const boundaries: Record<string, Feature<GeoJSONPolygon | MultiPolygon>> = {
@@ -18,7 +19,7 @@ const world: LatLngTuple[] = [
 ];
 
 export default function StateBoundary({ slug }: { slug: string }) {
-  const boundary = boundaries[slug];
+  const boundary = boundaries[slug] ?? (southwest.features.find((feature) => feature.properties.shapeName.toLowerCase() === slug) as Feature<GeoJSONPolygon | MultiPolygon> | undefined);
   if (!boundary) return null;
 
   const polygons =
@@ -35,6 +36,7 @@ export default function StateBoundary({ slug }: { slug: string }) {
     <>
       <Polygon
         positions={[world, ...rings]}
+        interactive={false}
         bubblingMouseEvents={false}
         pathOptions={{
           stroke: false,

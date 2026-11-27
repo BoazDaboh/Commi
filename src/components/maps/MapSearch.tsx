@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import type { Community } from "@/lib/admin";
 import type { MapLocation, MapView } from "@/lib/locations";
 import { findMapView, placeSuggestions } from "@/lib/place-search";
 import styles from "@/app/map/[location]/map.module.css";
@@ -8,16 +9,19 @@ import styles from "@/app/map/[location]/map.module.css";
 export default function MapSearch({
   location,
   onSelect,
+  communities,
 }: {
   location: MapLocation;
   onSelect: (view: MapView) => void;
+  communities: Community[];
 }) {
   const [query, setQuery] = useState(location.name);
   const [error, setError] = useState("");
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const view = findMapView(query, location);
+    const place = communities.find((item) => [item.name, ...(item.aliases ?? [])].some((name) => name.toLocaleLowerCase() === query.trim().toLocaleLowerCase()));
+    const view = findMapView(query, location) ?? (place ? { name: place.name, center: [place.latitude, place.longitude] as [number, number], zoom: 14 } : undefined);
     if (!view) {
       setError(`No matching place in ${location.name}.`);
       return;
@@ -36,7 +40,7 @@ export default function MapSearch({
           id="map-search"
           type="search"
           value={query}
-          placeholder="Search within Lagos"
+          placeholder={`Search within ${location.name.replace(" State", "")}`}
           list="map-places"
           required
           maxLength={80}
@@ -47,21 +51,12 @@ export default function MapSearch({
           }}
         />
         <datalist id="map-places">
-          {[location.name, ...placeSuggestions(query)].map((name) => (
+          {[...new Set([location.name, ...(location.slug === "lagos" ? placeSuggestions(query) : []), ...communities.flatMap((item) => [item.name, ...(item.aliases ?? [])]).filter((name) => query.trim() && name.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8)])].map((name) => (
             <option key={name} value={name} />
           ))}
         </datalist>
         <button type="submit" aria-label="Search map">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            aria-hidden="true"
-          >
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="m16 16 4 4" />
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
         </button>
       </form>
       <p id="map-search-status" className={styles.searchError} role="status">

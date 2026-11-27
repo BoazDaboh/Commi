@@ -1,4 +1,4 @@
-import { preferences } from "./preferences";
+import { syncUserData } from "@/components/UserDataSync";
 
 const changedEvent = "commi-preferences-changed";
 
@@ -39,8 +39,7 @@ export function parsePreferences(
       !data.selected.every((id: unknown) => typeof id === "string")
     )
       return null;
-    const known = new Set(preferences.map(({ id }) => id));
-    return [...new Set<string>(data.selected)].filter((id) => known.has(id));
+    return [...new Set<string>(data.selected)];
   } catch {
     return null;
   }
@@ -52,6 +51,7 @@ export function savePreferences(slug: string, selected: string[]) {
       `commi:preferences:${slug}`,
       JSON.stringify({ version: 1, selected }),
     );
+    syncUserData(`commi:preferences:${slug}`, { version: 1, selected });
     window.dispatchEvent(new Event(changedEvent));
   } catch {
     return;

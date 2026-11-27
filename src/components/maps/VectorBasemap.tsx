@@ -12,6 +12,7 @@ export default function VectorBasemap({ onLoading, onError }: { onLoading?: Disp
     let layer: ReturnType<typeof maplibreGL> | undefined;
     let loaded = false;
     let disposed = false;
+    const timeout = window.setTimeout(() => { if (!disposed && !loaded) { onLoading?.(false); onError?.(true); } }, 8000);
     const attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> <a href="https://openfreemap.org/">OpenFreeMap</a>';
     try {
       setWorkerUrl("/maps/maplibre-gl-worker.mjs");
@@ -19,12 +20,13 @@ export default function VectorBasemap({ onLoading, onError }: { onLoading?: Disp
       layer.addTo(map);
       map.attributionControl?.addAttribution(attribution);
       const gl = layer.getMaplibreMap();
-      gl.once("load", () => { loaded = true; if (!disposed) onLoading?.(false); });
+      const finish = () => { loaded = true; window.clearTimeout(timeout); if (!disposed) { onLoading?.(false); onError?.(false); } };
+      if (gl.loaded()) finish(); else gl.once("load", finish);
       gl.on("error", (event) => { if (!loaded && event.error && !disposed) { onLoading?.(false); onError?.(true); } });
     } catch {
       onLoading?.(false); onError?.(true);
     }
-    return () => { disposed = true; if (layer) map.removeLayer(layer); map.attributionControl?.removeAttribution(attribution); };
+    return () => { disposed = true; window.clearTimeout(timeout); if (layer) map.removeLayer(layer); map.attributionControl?.removeAttribution(attribution); };
   }, [map, onLoading, onError]);
   return null;
 }

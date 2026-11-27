@@ -1,15 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { latLngBounds } from "leaflet";
-import { MapContainer, ZoomControl, useMap } from "react-leaflet";
+import { useEffect, useMemo, useState } from "react";
+import { MapContainer, TileLayer, ZoomControl, useMap } from "react-leaflet";
 import StateBoundary from "./StateBoundary";
-import MapPreloader from "./MapPreloader";
+import MapStatePicker from "./MapStatePicker";
 import ScoreMarkers from "./ScoreMarkers";
 import ScoreHeatmap from "./ScoreHeatmap";
 import VectorBasemap from "./VectorBasemap";
 import type { Community } from "@/lib/admin";
-import { type MapLocation, type MapView } from "@/lib/locations";
+import { mapTiles, type MapLocation, type MapView } from "@/lib/locations";
 import "leaflet/dist/leaflet.css";
 import styles from "@/app/map/[location]/map.module.css";
 
@@ -53,6 +52,7 @@ export default function InteractiveMap({
   communities,
   isBookmarked,
   onBookmark,
+  onStateSelect,
 }: {
   location: MapLocation;
   view: MapView;
@@ -60,10 +60,17 @@ export default function InteractiveMap({
   communities: Community[];
   isBookmarked: (id: string) => boolean;
   onBookmark: (community: Community) => void;
+  onStateSelect: (slug: string) => void;
 }) {
   const [tileError, setTileError] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [fallbackError, setFallbackError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const lgaCenters = useMemo(() => {
+    if (location.slug === "lagos") return undefined;
+    const groups = new Map<string, { lat: number; lng: number; count: number }>();
+    for (const item of communities) { const group = groups.get(item.area) ?? { lat: 0, lng: 0, count: 0 }; group.lat += item.latitude; group.lng += item.longitude; group.count++; groups.set(item.area, group); }
+    return Array.from(groups, ([name, group]) => ({ name, center: [group.lat / group.count, group.lng / group.count] as [number, number] }));
+  }, [communities, location.slug]);
 
   return (
     <>
@@ -71,31 +78,40 @@ export default function InteractiveMap({
         className={styles.map}
         center={view.center}
         zoom={view.zoom}
-        maxBounds={latLngBounds(location.bounds).pad(0.25)}
-        maxBoundsViscosity={1}
         minZoom={5}
         maxZoom={19}
         zoomControl={false}
         scrollWheelZoom={false}
         attributionControl
       >
-        <VectorBasemap key={attempt} onLoading={setLoading} onError={setTileError} />
+        {tileError ? (
+          <TileLayer
+            url={mapTiles.url}
+            attribution={mapTiles.attribution}
+            eventHandlers={{
+              tileerror: () => setFallbackError(true),
+              tileload: () => setFallbackError(false),
+            }}
+          />
+        ) : (
+          <VectorBasemap key={attempt} onError={setTileError} />
+        )}
         <MapFocus view={view} />
-        <ScoreHeatmap communities={communities} selected={selected} />
-        <ScoreMarkers communities={communities} selected={selected} isBookmarked={isBookmarked} onBookmark={onBookmark} />
+        <ScoreHeatmap communities={communities} selected={selected} lgaCenters={lgaCenters} />
+        <ScoreMarkers lgaCenters={lgaCenters} communities={communities} selected={selected} isBookmarked={isBookmarked} onBookmark={onBookmark} />
         <StateBoundary slug={location.slug} />
+        <MapStatePicker current={location.slug} onChoose={onStateSelect} />
         <ZoomControl position="bottomright" />
         <ResetView view={view} />
       </MapContainer>
-      {loading && !tileError && <MapPreloader />}
-      {tileError && (
+      {fallbackError && (
         <div className={styles.tileStatus} role="status">
           Map tiles couldn’t load.
           <button
             type="button"
             onClick={() => {
               setTileError(false);
-              setLoading(true);
+              setFallbackError(false);
               setAttempt((value) => value + 1);
             }}
           >

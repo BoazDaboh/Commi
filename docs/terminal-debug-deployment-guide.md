@@ -1,6 +1,6 @@
 # Terminal, Git, debugging and deployment
 
-Windows + VS Code + PowerShell. Stack: Next.js/TypeScript frontend, Go API, Supabase PostgreSQL later. Updated: 17 November 2026.
+Windows + VS Code + PowerShell. Stack: Next.js/TypeScript frontend, Go API, Supabase PostgreSQL later. Updated: 20 November 2026.
 
 Use this as a reference, one section at a time. Commands below assume the current Commi folders. Replace names and paths for another project. Text in `YOUR-...` is a placeholder.
 
@@ -174,7 +174,31 @@ To inspect the owner of port 8080 without stopping anything:
 Get-NetTCPConnection -LocalPort 8080 -State Listen
 ```
 
-The `OwningProcess` column is a process ID. Inspect it with `Get-Process -Id 12345`, replacing the example number. If no listener exists, the first command may report no matching objects.
+The `OwningProcess` column is a process ID (PID). If no listener exists, the first command may report no matching objects.
+
+### Stop a server that stayed running
+
+Ctrl+C affects the command in that terminal. Another instance in a different terminal or background session may remain running. Find the listener using the command above, then replace `12345` below with its current `OwningProcess` number:
+
+```powershell
+Get-CimInstance Win32_Process -Filter "ProcessId = 12345" | Select-Object ProcessId, Name, CommandLine
+```
+
+Confirm it is the intended project server before stopping it:
+
+```powershell
+Stop-Process -Id 12345
+```
+
+This immediately terminates that process. Finish pending saves first. IDs change between runs; never reuse an old ID without checking it. Avoid stopping all Node or Go processes, which could interrupt other projects.
+
+Check the port again:
+
+```powershell
+Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
+```
+
+No output means no server is listening on that port. Substitute the relevant port: Commi API `8080`, Commi frontend usually `3000`, Git/Me frontend `3015`, Git/Me Go companion `47821`. Git/Me's frontend and companion start separately; starting the frontend can reconnect to a companion that was already running. Use `pnpm.cmd` in PowerShell for projects migrated to pnpm if `pnpm.ps1` is blocked, just as these npm examples use `npm.cmd`.
 
 For dependency warnings, read `npm.cmd audit` and identify the affected package. Avoid blindly using `audit fix --force`: it can introduce incompatible upgrades. An update should be followed by lint, build and feature checks.
 

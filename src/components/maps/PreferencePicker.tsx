@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "@/app/map/[location]/map.module.css";
-import { preferences } from "@/lib/preferences";
+import { usePreferenceCatalog } from "@/components/PreferenceCatalog";
 import IncrementalList from "@/components/IncrementalList";
 
 type Props = {
@@ -10,6 +10,7 @@ type Props = {
 };
 
 export default function PreferencePicker({ selected, onChange }: Props) {
+  const { enabled: preferences } = usePreferenceCatalog();
   function toggle(id: string) {
     onChange(
       selected.includes(id)

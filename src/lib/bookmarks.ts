@@ -1,4 +1,4 @@
-export type Bookmark = { key: string; id: string; name: string; area: string; preferences: string[] };
+export type Bookmark = { key: string; id: string; name: string; area: string; state?: string; preferences: string[] };
 const bookmarkKey = "commi:community-bookmarks:lagos:v1";
 const bookmarkEvent = "commi-community-bookmarks";
 export function readBookmarks() { try { return localStorage.getItem(bookmarkKey) ?? "[]"; } catch { return "[]"; } }

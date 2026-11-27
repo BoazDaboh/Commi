@@ -1,3 +1,4 @@
+import ClientNav from "@/components/maps/ClientNav";
 import CitySearch from "@/components/CitySearch";
 import FeedbackForm from "@/components/FeedbackForm";
 import HomeScroll from "@/components/HomeScroll";
@@ -23,9 +24,7 @@ export default function Home() {
                 <a href="#how-it-works">How it works</a>
                 <a href="/commi-research" className={styles.contributeLink}>Research ↗</a>
               </nav>
-              <a href="#feedback" className={styles.headerLink}>
-                Let’s talk <span aria-hidden="true">↗</span>
-              </a>
+              <ClientNav />
             </header>
 
             <svg
@@ -132,6 +131,7 @@ export default function Home() {
         >
           <div>
             <h2 id="feedback-title">Share feedback</h2>
+            <a className={styles.coffeeLink} href="https://buymeamalt.com/@boaz_" target="_blank" rel="noopener noreferrer">Buy me a coffee <span aria-hidden="true">↗</span></a>
           </div>
           <FeedbackForm />
         </section>
@@ -140,7 +140,7 @@ export default function Home() {
         <a href="#" className={styles.footerBrand}>
           commi<span>.</span>
         </a>
-        <div className={styles.footerLinks}><a href="/admin-login">Admin ↗</a><a
+        <div className={styles.footerLinks}><a href="/data-sources">Data sources ↗</a><a href="/admin-login">Admin ↗</a><a
           href="https://github.com/BoazDaboh/Commi"
           target="_blank"
           rel="noopener noreferrer"

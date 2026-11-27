@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { findLocation } from "@/lib/locations";
 import styles from "@/app/page.module.css";
 
-const suggestions = ["Lagos"];
+const suggestions = ["Lagos", "Ikeja", "Abeokuta", "Ibadan", "Osogbo", "Akure", "Ado-Ekiti"];
 
 export default function CitySearch() {
   const router = useRouter();
@@ -21,7 +21,7 @@ export default function CitySearch() {
     }
     const location = findLocation(city);
     if (!location) {
-      setResult("Only Lagos is available for now.");
+      setResult("No matching state found.");
       return;
     }
     router.push(`/map/${location.slug}?preferences=1`);

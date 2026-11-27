@@ -1,14 +1,35 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createClient } from "@/lib/supabase/client";
 import styles from "@/app/page.module.css";
 
 export default function FeedbackForm() {
   const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const detailsRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const community = new URLSearchParams(window.location.search).get("feedback_community");
+    if (community && detailsRef.current && !detailsRef.current.value) detailsRef.current.value = `About ${community}: `;
+  }, []);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setStatus("Not sent. Feedback is not connected yet.");
+    if (busy) return;
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const message = String(values.get("details") ?? "").trim();
+    const email = String(values.get("email") ?? "").trim();
+    const community = new URLSearchParams(window.location.search).get("feedback_community");
+    const prefix = community ? `About ${community}:` : "";
+    if (message.length < 10 || !email || (prefix && message === prefix)) { setStatus("Enter your email and describe the issue."); return; }
+    setBusy(true); setStatus("");
+    try {
+      const { error } = await createClient().from("feedback_messages").insert({ email, message });
+      if (error) throw error;
+      form.reset(); setStatus("Feedback sent. Thank you!");
+    } catch { setStatus("Could not send feedback. Please try again."); }
+    finally { setBusy(false); }
   }
 
   return (
@@ -16,13 +37,13 @@ export default function FeedbackForm() {
       className={styles.feedbackForm}
       onSubmit={submit}
       aria-label="Share feedback"
-      aria-describedby="feedback-note"
     >
       <div className={styles.feedbackBlock}>
         <label htmlFor="feedback-details" className={styles.srOnly}>
           Your thoughts
         </label>
         <textarea
+          ref={detailsRef}
           id="feedback-details"
           name="details"
           placeholder="Your feedback"
@@ -48,9 +69,8 @@ export default function FeedbackForm() {
         />
       </div>
       <div className={styles.feedbackActions}>
-        <p id="feedback-note">Preview only. Messages aren’t sent.</p>
-        <button type="submit">
-          Send feedback <span aria-hidden="true">↗</span>
+        <button type="submit" disabled={busy}>
+          {busy ? "Sending…" : "Send feedback"} <span aria-hidden="true">↗</span>
         </button>
       </div>
       <p className={styles.feedbackStatus} role="status">

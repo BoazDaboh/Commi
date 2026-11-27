@@ -1,5 +1,7 @@
 "use client";
 
+import { southwestLgas } from "@/lib/southwest-lgas";
+
 import {
   useEffect,
   useRef,
@@ -8,7 +10,6 @@ import {
   type ReactNode,
 } from "react";
 import { preferenceCategories, categoryDetails } from "@/lib/preference-categories";
-import { lagosLgas } from "@/lib/lagos-lgas";
 import type { Community, Preference } from "@/lib/admin";
 import { useAdmin } from "./AdminStore";
 import AdminIcon from "./AdminIcon";
@@ -95,6 +96,8 @@ export function CommunityForm({
 }) {
   const { saveCommunity, busy } = useAdmin();
   const [error, setError] = useState("");
+  const [state, setState] = useState(community?.state ?? "Lagos");
+  const lgas: readonly string[] = southwestLgas[state] ?? [];
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -112,13 +115,14 @@ export function CommunityForm({
       id: community?.id ?? crypto.randomUUID(),
       name,
       area,
+      state,
       latitude: Number(data.get("latitude")),
       longitude: Number(data.get("longitude")),
       status: community?.status ?? "draft",
       scores: community?.scores ?? {},
       source: community?.source ?? "",
       updated: "Just now",
-      dataKind: community?.dataKind ?? "demo",
+      dataKind: community?.dataKind ?? "research",
       published: community?.published ?? false,
     });
     if (saved) onClose();
@@ -139,17 +143,17 @@ export function CommunityForm({
         </label>
         <label className={styles.field}>
           Local government area
-          <select name="area" defaultValue={community?.area ?? ""} required>
+          <select key={state} name="area" defaultValue={community?.state === state ? community.area : ""} required>
             <option value="">Select local government</option>
-            {community?.area && !lagosLgas.some(([name]) => name === community.area) && (
+            {community?.area && !lgas.includes(community.area) && (
               <option value={community.area}>{community.area}</option>
             )}
-            {lagosLgas.map(([name]) => <option key={name} value={name}>{name}</option>)}
+            {lgas.map((name) => <option key={name} value={name}>{name}</option>)}
           </select>
         </label>
         <label className={styles.field}>
           State
-          <input value="Lagos State" readOnly />
+          <select value={state} onChange={(event) => setState(event.target.value)}><option value="Lagos">Lagos</option><option value="Ogun">Ogun</option><option value="Oyo">Oyo</option><option value="Osun">Osun</option><option value="Ondo">Ondo</option><option value="Ekiti">Ekiti</option></select>
         </label>
         <div className={styles.fieldPair}>
           <label className={styles.field}>
@@ -158,8 +162,8 @@ export function CommunityForm({
               name="latitude"
               type="number"
               step="any"
-              min="6.366684"
-              max="6.6967964"
+              min="5"
+              max="9.5"
               defaultValue={community?.latitude}
               placeholder="6.585"
               required
@@ -171,8 +175,8 @@ export function CommunityForm({
               name="longitude"
               type="number"
               step="any"
-              min="2.7059846"
-              max="4.3509056"
+              min="2"
+              max="7"
               defaultValue={community?.longitude}
               placeholder="3.354"
               required
@@ -270,7 +274,7 @@ function PreferenceForm({
             name="enabled"
             defaultChecked={preference?.enabled ?? true}
           />
-          Enable in this preview
+          Enable for users
         </label>
         {error && (
           <p className={styles.formError} role="alert">
@@ -300,10 +304,11 @@ export function ScoresForm({
   community: Community;
   onClose: () => void;
 }) {
-  const { preferences, saveScoresPreview } = useAdmin();
+  const { preferences, saveScoresPreview, publishCommunity, unpublishCommunity } = useAdmin();
+  const [publishing, setPublishing] = useState(false);
   const [scores, setScores] = useState<Record<string, number | null>>({ ...community.scores });
   const [source, setSource] = useState(community.source);
-  const [saveState, setSaveState] = useState("Saved in this browser");
+  const [saveState, setSaveState] = useState("Ready");
   const enabledPreferences = preferences.filter(({ enabled }) => enabled);
   const categories = Array.from(new Set(enabledPreferences.map(({ category }) => category))).sort((a, b) => preferenceCategories.findIndex((c) => c.name === a) - preferenceCategories.findIndex((c) => c.name === b));
   const choices = [
@@ -315,8 +320,8 @@ export function ScoresForm({
   ];
   async function save(nextScores: Record<string, number | null>, nextSource: string) {
     setSaveState("Saving…");
-    const saved = await saveScoresPreview({ ...community, scores: nextScores, source: nextSource, dataKind: community.dataKind, status: "draft" });
-    setSaveState(saved ? "Saved in this browser" : "Could not save");
+    const saved = await saveScoresPreview({ ...community, scores: nextScores, source: nextSource, dataKind: "research", status: "draft" });
+    setSaveState(saved ? "Saved to database" : "Could not save");
   }
   function choose(id: string, value: number | null) {
     const nextScores = { ...scores, [id]: value };
@@ -326,7 +331,7 @@ export function ScoresForm({
   return (
     <div className={styles.scorePage}>
       <div className={styles.scorePageContent}>
-        <p className={styles.scoreSaveStatus} role="status">{saveState} · Scores are not yet stored in PostgreSQL{community.dataKind === "demo" ? " · Simulated scores" : ""}</p>
+        <div className={styles.scorePageActions}><p className={styles.scoreSaveStatus} role="status">{saveState}{community.dataKind === "demo" ? " · Simulated scores" : ""}</p><button type="button" className={styles.primaryButton} disabled={publishing || saveState === "Saving…"} onClick={async () => { setPublishing(true); try { if (community.published) await unpublishCommunity(community.id); else await publishCommunity(community.id); } finally { setPublishing(false); } }}>{publishing ? "Please wait…" : community.published ? "Unpublish" : "Publish"}</button></div>
         <div className={styles.scoreLayout}>
         <div className={styles.scorePreferenceColumn}>
 
@@ -375,7 +380,7 @@ export function ScoresForm({
             value={source}
             onChange={(event) => setSource(event.target.value)}
             onBlur={() => { if (source !== community.source) void save(scores, source); }}
-            maxLength={1000}
+            maxLength={3000}
           />
         </label>
 

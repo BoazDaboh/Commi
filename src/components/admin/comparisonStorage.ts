@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { syncUserData } from "@/components/UserDataSync";
 
 export type ComparisonSettings = { ids: [string, string]; preferences: string[]; includeDrafts: boolean };
 export type ComparisonEntry = ComparisonSettings & { key: string; names: [string, string]; savedAt: string };
@@ -25,7 +26,7 @@ function parse(raw: string): ComparisonData {
   return base;
 }
 function write(value: ComparisonData) {
-  try { localStorage.setItem(key, JSON.stringify(value)); window.dispatchEvent(new Event(eventName)); return true; } catch { return false; }
+  try { localStorage.setItem(key, JSON.stringify(value)); syncUserData(key, value); window.dispatchEvent(new Event(eventName)); return true; } catch { return false; }
 }
 export function useComparisonStorage() {
   const raw = useSyncExternalStore(subscribe, snapshot, () => fallback);

@@ -5,7 +5,7 @@ export const preferenceCategories = [
   { name: "Safety & street conditions", description: "How secure and well-lit streets feel.", icon: "safety", ids: ["security", "lighting"] },
   { name: "Everyday essentials", description: "Shops, markets and neighbourhood services.", icon: "essentials", ids: ["markets", "shops", "waste"] },
   { name: "Schools & healthcare", description: "Access to learning and medical care.", icon: "care", ids: ["schools", "healthcare"] },
-  { name: "Neighbourhood atmosphere", description: "Quiet surroundings and green spaces.", icon: "nature", ids: ["quiet", "green-spaces"] },
+  { name: "Neighbourhood atmosphere", description: "Quiet surroundings and green spaces.", icon: "nature", ids: ["quiet", "green-spaces", "air-pollution", "population-density"] },
 ] as const;
 
 export function categoryForPreference(id: string): string {

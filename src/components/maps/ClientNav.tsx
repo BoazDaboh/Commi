@@ -1,11 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { useId, useRef, type ReactNode } from "react";
 import ClientAccount from "@/components/ClientAccount";
 import styles from "@/app/map/[location]/map.module.css";
 
+const icons: Record<string, ReactNode> = {
+  home: <><path d="m3 10 9-7 9 7v10H3z" /><path d="M9 20v-7h6v7" /></>,
+  map: <><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z" /><path d="M9 3v15m6-12v15" /></>,
+  saved: <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z" />,
+  compare: <><path d="M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4" /></>,
+  preferences: <><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2.5" fill="white" /><circle cx="16" cy="17" r="2.5" fill="white" /></>,
+  feedback: <><path d="M4 5h16v12H8l-4 3z" /><path d="M8 9h8M8 13h5" /></>,
+  research: <><path d="M5 3h14v18H5zM8 8h8M8 12h5" /><path d="M16 15v5m-2.5-2.5h5" /></>,
+  rate: <><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5" /></>,
+  support: <><path d="M5 8h13l-1 12H6zM18 10h2a2 2 0 0 1 0 4h-2M8 4v2m4-2v2m4-2v2" /></>,
+};
+function NavLabel({ icon, children }: { icon: keyof typeof icons; children: ReactNode }) {
+  return <span className={styles.clientMenuLabel}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[icon]}</svg>{children}</span>;
+}
+
 export default function ClientNav({ onCompare, onPreferences }: { onCompare?: () => void; onPreferences?: () => void }) {
+  const pathname = usePathname();
   const menuRef = useRef<HTMLDialogElement>(null);
   const menuId = useId();
   function run(action: () => void) { menuRef.current?.close(); action(); }
@@ -15,18 +32,19 @@ export default function ClientNav({ onCompare, onPreferences }: { onCompare?: ()
       <div className={styles.clientMenuHeading}><span id={`${menuId}-title`} className={styles.clientMenuBrand}>commi<span>.</span></span><button type="button" className={styles.clientMenuClose} aria-label="Close menu" onClick={() => menuRef.current?.close()}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
       <ClientAccount position="top" />
       <nav aria-label="Main navigation">
-        <Link href="/" onClick={() => menuRef.current?.close()}>Home <span>↗</span></Link>
-        <Link href="/map/lagos" onClick={() => menuRef.current?.close()}>Explore map <span>↗</span></Link>
-        <Link href="/bookmarks" onClick={() => menuRef.current?.close()}>Saved places <span>↗</span></Link>
-        {onCompare ? <button type="button" onClick={() => run(onCompare)}>Compare communities <span>↗</span></button> : <Link href="/map/lagos?section=compare" onClick={() => menuRef.current?.close()}>Compare communities <span>↗</span></Link>}
-        {onPreferences ? <button type="button" onClick={() => run(onPreferences)}>Preferences <span>↗</span></button> : <Link href="/map/lagos?preferences=1" onClick={() => menuRef.current?.close()}>Preferences <span>↗</span></Link>}
-        <Link href="/#feedback" onClick={() => menuRef.current?.close()}>Feedback <span>↗</span></Link>
+        <Link href="/" aria-current={pathname === "/" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="home">Home</NavLabel><span aria-hidden="true">↗</span></Link>
+        <Link href="/map/lagos" aria-current={pathname.startsWith("/map/") ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="map">Explore map</NavLabel><span aria-hidden="true">↗</span></Link>
+        <Link href="/bookmarks" aria-current={pathname === "/bookmarks" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="saved">Saved places</NavLabel><span aria-hidden="true">↗</span></Link>
+        {onCompare ? <button type="button" onClick={() => run(onCompare)}><NavLabel icon="compare">Compare communities</NavLabel><span aria-hidden="true">↗</span></button> : <Link href="/map/lagos?section=compare" onClick={() => menuRef.current?.close()}><NavLabel icon="compare">Compare communities</NavLabel><span aria-hidden="true">↗</span></Link>}
+        {onPreferences ? <button type="button" onClick={() => run(onPreferences)}><NavLabel icon="preferences">Preferences</NavLabel><span aria-hidden="true">↗</span></button> : <Link href="/map/lagos?preferences=1" onClick={() => menuRef.current?.close()}><NavLabel icon="preferences">Preferences</NavLabel><span aria-hidden="true">↗</span></Link>}
         <hr className={styles.clientMenuDivider} />
-        <Link className={styles.clientMenuResearch} href="/commi-research" onClick={() => menuRef.current?.close()}>Add to research <span>↗</span></Link>
-        <Link className={styles.clientMenuResearch} href="/commi-research/reviews" onClick={() => menuRef.current?.close()}>Rate other research <span>↗</span></Link>
-        <a href="https://buymeamalt.com/@boaz_" target="_blank" rel="noopener noreferrer">Buy me a malt <span>↗</span></a>
+        <Link className={styles.clientMenuResearch} href="/commi-research" aria-current={pathname === "/commi-research" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="research">Contribute data</NavLabel><span aria-hidden="true">↗</span></Link>
+        <Link className={styles.clientMenuResearch} href="/commi-research/submissions" aria-current={pathname === "/commi-research/submissions" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="rate">My research</NavLabel><span aria-hidden="true">↗</span></Link>
+        <Link className={styles.clientMenuResearch} href="/commi-research/reviews" aria-current={pathname === "/commi-research/reviews" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="rate">Review research</NavLabel><span aria-hidden="true">↗</span></Link>
+        <Link href="/#feedback" onClick={() => menuRef.current?.close()}><NavLabel icon="feedback">Feedback</NavLabel><span aria-hidden="true">↗</span></Link>
+        <a href="https://buymeamalt.com/@boaz_" target="_blank" rel="noopener noreferrer"><NavLabel icon="support">Buy me a coffee</NavLabel><span aria-hidden="true">↗</span></a>
       </nav>
-      <div className={styles.clientMenuBottom}><ClientAccount position="bottom" /><div className={styles.clientMenuFooter}><span>Built by Boaz</span><a href="https://github.com/BoazDaboh/Commi" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div>
+      <div className={styles.clientMenuBottom}><ClientAccount position="bottom" /><div className={styles.clientMenuFooter}><span>Built by Boaz</span><Link href="/data-sources">Data sources ↗</Link><a href="https://github.com/BoazDaboh/Commi" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div>
     </dialog>
   </>;
 }

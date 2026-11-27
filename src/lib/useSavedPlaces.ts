@@ -12,16 +12,25 @@ export function useSavedPlaces() {
   useEffect(() => {
     let live = true;
     let version = 0;
+    const timeout = window.setTimeout(() => { if (live) { setError("Could not load saved places. Check your connection and refresh."); setLoading(false); } }, 10000);
     let client: ReturnType<typeof createClient>;
-    try { client = createClient(); } catch { Promise.resolve().then(() => { if (live) { setError("Account service is unavailable."); setLoading(false); } }); return; }
+    try { client = createClient(); } catch { window.clearTimeout(timeout); Promise.resolve().then(() => { if (live) { setError("Account service is unavailable."); setLoading(false); } }); return; }
     async function load(id: string | null) {
       const current = ++version;
-      if (!id) { if (live) { setUserId(null); setPlaces([]); setLoading(false); } return; }
-      const { data, error: failure } = await client.from("saved_places").select("data").eq("user_id", id).order("created_at", { ascending: false });
+      if (!id) { if (live) { setUserId(null); setPlaces([]); setError(""); setLoading(false); } return; }
+      const rows: { data: unknown }[] = [];
+      let failure: unknown = null;
+      for (let offset = 0; ; offset += 200) {
+        const result = await client.from("saved_places").select("data").eq("user_id", id).order("created_at", { ascending: false }).order("bookmark_key", { ascending: false }).range(offset, offset + 199);
+        if (!live || version !== current) return;
+        if (result.error) { failure = result.error; break; }
+        rows.push(...(result.data ?? []));
+        if ((result.data ?? []).length < 200) break;
+      }
       if (!live || version !== current) return;
       setUserId(id); setLoading(false);
       if (failure) { setPlaces([]); setError("Could not load saved places."); return; }
-      const stored = parseBookmarks(JSON.stringify((data ?? []).map((row) => row.data)));
+      const stored = parseBookmarks(JSON.stringify(rows.map((row) => row.data)));
       const legacy = parseBookmarks(readBookmarks());
       if (legacy.length) {
         const existing = new Set(stored.map((item) => item.key));
@@ -34,9 +43,11 @@ export function useSavedPlaces() {
       }
       setPlaces(stored); setError("");
     }
-    void client.auth.getUser().then(({ data }) => load(data.user?.id ?? null));
-    const { data: subscription } = client.auth.onAuthStateChange((_event, session) => { window.setTimeout(() => { if (live) void load(session?.user.id ?? null); }, 0); });
-    return () => { live = false; version++; subscription.subscription.unsubscribe(); };
+    function fail() { if (live) { setError("Could not load saved places. Check your connection and refresh."); setLoading(false); } }
+    async function loadSafely(id: string | null) { try { await load(id); } catch { fail(); } finally { if (live) window.clearTimeout(timeout); } }
+    void client.auth.getUser().then(({ data, error: failure }) => { if (failure && failure.name !== "AuthSessionMissingError") { fail(); return; } return loadSafely(data.user?.id ?? null); }).catch(fail);
+    const { data: subscription } = client.auth.onAuthStateChange((_event, session) => { window.setTimeout(() => { if (live) void loadSafely(session?.user.id ?? null); }, 0); });
+    return () => { live = false; version++; window.clearTimeout(timeout); subscription.subscription.unsubscribe(); };
   }, []);
   const toggle = useCallback(async (place: Bookmark) => {
     if (!userId) return false;

@@ -3,11 +3,16 @@ export type AdminSection =
 export type Community = {
   id: string;
   name: string;
+  aliases?: string[];
+  nameProvisional?: boolean;
   area: string;
+  state?: string;
   latitude: number;
   longitude: number;
   status: "draft" | "published";
   scores: Record<string, number | null>;
+  publishedScores?: Record<string, number | null>;
+  provisional?: boolean;
   source: string;
   updated: string;
   dataKind: "demo" | "research";

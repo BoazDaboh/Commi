@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const location = locations.find((entry) => entry.slug === slug);
   return {
     title: `${location?.name ?? "Map"} | Commi`,
-    description: "Explore Lagos State on an interactive OpenStreetMap map.",
+    description: `Explore ${location?.name ?? "communities"} on an interactive map.`,
   };
 }
 

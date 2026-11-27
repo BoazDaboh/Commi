@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Commi | Admin preview",
-  description: "Commi dashboard interface using sample data.",
+  description: "Commi administration dashboard.",
   robots: { index: false, follow: false },
 };
 

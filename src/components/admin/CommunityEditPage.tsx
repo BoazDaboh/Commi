@@ -14,9 +14,9 @@ export default function CommunityEditPage({ id, mode }: { id: string; mode: "edi
     <div className={styles.pageHeading}><div>
       <div className={styles.eyebrow}>COMMUNITIES / {mode === "scores" ? "SCORES" : "EDIT"}</div>
       <h1>{community ? (mode === "scores" ? community.name : "Edit community") : "Community"}</h1>
-      {community && <p>{community.name} · {community.area}, Lagos</p>}
+      {community && <p>{community.name} · {community.area}, {community.state ?? "Lagos"}</p>}
     </div></div>
-    {databaseStatus === "loading" ? <p>Loading community…</p> : databaseStatus === "offline" ? <p role="alert">Could not load communities. Start the Go API and refresh this page.</p> : !community ? <p>Community not found.</p> :
+    {databaseStatus === "loading" ? <p>Loading community…</p> : databaseStatus === "offline" ? <p role="alert">Could not load communities. Check your connection and refresh.</p> : !community ? <p>Community not found.</p> :
       <section className={mode === "scores" ? styles.scoreEditorPage : `${styles.panel} ${styles.editorPage}`} aria-label={mode === "scores" ? "Edit scores" : "Edit community"}>
         {error && <p className={styles.editorError} role="alert">{error}</p>}
         {mode === "scores" ? <ScoresForm community={community} onClose={back} /> : <CommunityForm community={community} onClose={back} />}

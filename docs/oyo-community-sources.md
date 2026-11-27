@@ -1,0 +1,5 @@
+# Oyo community candidates
+
+The import in `oyo-community-seed.sql` includes 11,557 named settlement points in Oyo's 33 local governments from [GRID3 NGA – Settlement Names](https://www.arcgis.com/home/item.html?id=73d8522d1c4d4c75be6c10fa790c685c), retrieved 27 November 2026. Dataset provider: GRID3 / eHealth Africa. Licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [Oyo State Government](https://oyostate.gov.ng/about-oyo-state/) lists 33 local government areas.
+
+GRID3 spellings are retained. Some differ from government spellings, for example Ogbomosho/Ogbomoso, Orelope/Oorelope and Ori Ire/Oriire. The dataset dates from 2020. Locations and LGA assignments are provisional; repeated names may refer to different places. These points are not a complete or verified community register or community boundaries. All entries have no scores and require review. The Supabase import uses source IDs and does not overwrite existing records; the local PostgreSQL seed is independently repeatable.

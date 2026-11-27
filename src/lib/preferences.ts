@@ -13,6 +13,8 @@ export const preferences = [
   { id: "markets", label: "Markets nearby" },
   { id: "walkability", label: "Walkable streets" },
   { id: "green-spaces", label: "Green spaces" },
+  { id: "air-pollution", label: "Clean air" },
+  { id: "population-density", label: "Low population density" },
   { id: "traffic", label: "Less traffic" },
   { id: "water", label: "Reliable water" },
   { id: "waste", label: "Waste collection" },

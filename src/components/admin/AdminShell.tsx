@@ -74,8 +74,8 @@ function Workspace({ children }: { children: ReactNode }) {
             <Link
               key={id}
               href={href}
-              aria-current={pathname === href ? "page" : undefined}
-              className={`${styles.navItem} ${pathname === href ? styles.navActive : ""}`}
+              aria-current={pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`)) ? "page" : undefined}
+              className={`${styles.navItem} ${pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`)) ? styles.navActive : ""}`}
               onClick={() => setMobileOpen(false)}
             >
               <AdminIcon name={id} />
