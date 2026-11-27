@@ -1,3 +1,4 @@
+import ArrowUpRight from "@/components/ArrowUpRight";
 import ClientNav from "@/components/maps/ClientNav";
 import CitySearch from "@/components/CitySearch";
 import FeedbackForm from "@/components/FeedbackForm";
@@ -22,7 +23,7 @@ export default function Home() {
               <nav aria-label="Main navigation">
                 <a href="#about">About</a>
                 <a href="#how-it-works">How it works</a>
-                <a href="/commi-research" className={styles.contributeLink}>Research ↗</a>
+                <a href="/commi-research" className={styles.contributeLink}>Research <ArrowUpRight /></a>
               </nav>
               <ClientNav />
             </header>
@@ -98,7 +99,7 @@ export default function Home() {
               <article key={number}>
                 <span>
                   {number}
-                  <span aria-hidden="true">↗</span>
+                  <span aria-hidden="true"><ArrowUpRight /></span>
                 </span>
                 <h3>{title}</h3>
                 <p>{description}</p>
@@ -131,7 +132,7 @@ export default function Home() {
         >
           <div>
             <h2 id="feedback-title">Share feedback</h2>
-            <a className={styles.coffeeLink} href="https://buymeamalt.com/@boaz_" target="_blank" rel="noopener noreferrer">Buy me a coffee <span aria-hidden="true">↗</span></a>
+            <a className={styles.coffeeLink} href="https://buymeamalt.com/@boaz_" target="_blank" rel="noopener noreferrer">Buy me a coffee <span aria-hidden="true"><ArrowUpRight /></span></a>
           </div>
           <FeedbackForm />
         </section>
@@ -140,12 +141,12 @@ export default function Home() {
         <a href="#" className={styles.footerBrand}>
           commi<span>.</span>
         </a>
-        <div className={styles.footerLinks}><a href="/data-sources">Data sources ↗</a><a href="/admin-login">Admin ↗</a><a
+        <div className={styles.footerLinks}><a href="/data-sources">Data sources <ArrowUpRight /></a><a href="/admin-login">Admin <ArrowUpRight /></a><a
           href="https://github.com/BoazDaboh/Commi"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Follow the build ↗
+          Follow the build <ArrowUpRight />
         </a></div>
       </footer>
     </>

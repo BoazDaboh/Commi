@@ -1,5 +1,8 @@
 "use client";
 
+import ArrowUpRight from "@/components/ArrowUpRight";
+
+
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { divIcon } from "leaflet";
@@ -46,12 +49,12 @@ function CommunitySheet({ community, preferences, selected, showAvailableScores,
       {community.provisional && <p className={styles.sheetProvisional}>Provisional research</p>}
       {community.nameProvisional && <p className={styles.sheetProvisional}>Community name is provisional</p>}
       {community.dataKind === "demo" && <p className={styles.sheetProvisional}>Simulated data</p>}
-      {onRate && <button type="button" className={styles.sheetRate} onClick={() => { onClose(); onRate(community); }}>Rate community <span aria-hidden="true">↗</span></button>}
+      {onRate && <button type="button" className={styles.sheetRate} onClick={() => { onClose(); onRate(community); }}>Rate community <span aria-hidden="true"><ArrowUpRight /></span></button>}
       <div className={styles.sheetRating}><span>Overall rating</span><strong>{result.score == null ? "Unknown" : <>{result.score}<small> / 100</small></>}</strong></div>
       {shown.length ? <section className={styles.sheetBreakdown} aria-label="Preference ratings"><h3>Preferences</h3>{shown.map((id) => <div key={id}><span>{preferences.find((item) => item.id === id)?.label ?? id}</span><strong>{scoreLabel(community.scores[id])}</strong></div>)}</section> : <p className={styles.sheetEmpty}>{showAvailableScores ? "No ratings yet." : "Choose preferences to see ratings."}</p>}
       <div className={styles.sheetLinks}>
-        {onBookmark && <Link href={`/commi-research?community=${encodeURIComponent(community.id)}`}>Contribute data <span aria-hidden="true">↗</span></Link>}
-        {(onBookmark || showAvailableScores) && <Link href={`/?feedback_community=${encodeURIComponent(community.name + " · " + community.area + ", " + (community.state ?? "Lagos"))}#feedback`}>Report a problem <span aria-hidden="true">↗</span></Link>}
+        {onBookmark && <Link href={`/commi-research?community=${encodeURIComponent(community.id)}`}>Contribute data <span aria-hidden="true"><ArrowUpRight /></span></Link>}
+        {(onBookmark || showAvailableScores) && <Link href={`/?feedback_community=${encodeURIComponent(community.name + " · " + community.area + ", " + (community.state ?? "Lagos"))}#feedback`}>Report a problem <span aria-hidden="true"><ArrowUpRight /></span></Link>}
       </div>
     </div>
   </dialog>, document.body);

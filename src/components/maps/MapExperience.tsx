@@ -1,5 +1,8 @@
 "use client";
 
+import ArrowUpRight from "@/components/ArrowUpRight";
+
+
 import {
   useEffect,
   useMemo,
@@ -41,6 +44,7 @@ export default function MapExperience({ location }: { location: MapLocation }) {
   const savedPlaces = useSavedPlaces();
   const bookmarks = savedPlaces.places;
   const [bookmarkNotice, setBookmarkNotice] = useState("");
+  const [mapExpanded, setMapExpanded] = useState(false);
   const [pendingState, setPendingState] = useState<string | null>(null);
   const stateDialog = useRef<HTMLDialogElement>(null);
   const stored = useSyncExternalStore(
@@ -65,6 +69,16 @@ export default function MapExperience({ location }: { location: MapLocation }) {
     .filter((item) => item.result.score !== null)
     .sort((a, b) => (b.result.score ?? 0) - (a.result.score ?? 0) || b.result.count - a.result.count || a.community.name.localeCompare(b.community.name))
     .slice(0, 10), [communities, selected]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+    if (!mapExpanded) return () => cancelAnimationFrame(frame);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape" && !document.querySelector("dialog[open]")) setMapExpanded(false); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => { cancelAnimationFrame(frame); document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKeyDown); };
+  }, [mapExpanded]);
 
   useEffect(() => {
     if (!userDataReady || !pendingPreferenceSave.current) return;
@@ -122,6 +136,7 @@ export default function MapExperience({ location }: { location: MapLocation }) {
   }
 
   function showPreferences(value: boolean) {
+    if (value) setMapExpanded(false);
     if (!value) {
       if (!userDataReady) pendingPreferenceSave.current = { slug: location.slug, values: selected };
       savePreferences(location.slug, selected);
@@ -166,7 +181,7 @@ export default function MapExperience({ location }: { location: MapLocation }) {
             <div className={styles.stateOptions}>{locations.map((item) => <button type="button" key={item.slug} className={item.slug === location.slug ? styles.stateOptionActive : ""} aria-current={item.slug === location.slug ? "location" : undefined} onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); changeState(item.slug); }}><span>{item.name.replace(" State", "")}</span>{item.slug === location.slug && <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>}</button>)}</div>
           </details></div>
         )}
-        <div className={styles.headerActions}><Link href="/commi-research" className={styles.headerResearch}>Contribute data <span aria-hidden="true">↗</span></Link><ClientNav onCompare={() => goToSection("client-compare-title")} onPreferences={() => { setEditing(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} /></div>
+        <div className={styles.headerActions}><Link href="/commi-research" className={styles.headerResearch}>Contribute data <span aria-hidden="true"><ArrowUpRight /></span></Link><ClientNav onCompare={() => goToSection("client-compare-title")} onPreferences={() => { setEditing(true); window.scrollTo({ top: 0, behavior: "smooth" }); }} /></div>
       </header>
       {catalogStatus === "offline" && <p role="alert" className={styles.bookmarkNotice}>Could not load current preferences. <button type="button" onClick={() => void refreshCatalog()}>Retry</button></p>}
       {choosing ? (
@@ -180,7 +195,7 @@ export default function MapExperience({ location }: { location: MapLocation }) {
         </>
       ) : (
         <>
-          <div className={styles.mapPreferences}>
+          <div className={`${styles.mapPreferences}${mapExpanded ? ` ${styles.expandedPreferences}` : ""}`}>
             <ul
               className={styles.selectedPreferences}
               aria-label="Selected preferences"
@@ -201,23 +216,22 @@ export default function MapExperience({ location }: { location: MapLocation }) {
             </button>{selected.length > 0 && <button type="button" className={styles.preferenceReset} onClick={() => { setSelected([]); savePreferences(location.slug, []); }}>Reset</button>}</div>
           </div>
           <details className={styles.topPlaces}>
-            <summary>View top ten areas based on your preferences <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span></summary>
+            <summary>Top ten areas based on preference <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span></summary>
             {communitiesLoading ? <p>Loading places…</p> : communitiesError ? <p>Could not load places.</p> : !selected.length ? <p>Select preferences to see top places.</p> : topCommunities.length === 0 ? <p>No scores available for these preferences yet.</p> : (
               <ol>{topCommunities.map(({ community, result }, index) => <li key={community.id}><button type="button" onClick={() => { setView({ name: community.name, center: [community.latitude, community.longitude], zoom: 14 }); mapRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className={styles.topPlaceRank}>{index + 1}</span><span className={styles.topPlaceName}><strong>{community.name}</strong><small>{community.area}{community.provisional ? " · Provisional" : ""}</small></span><span className={styles.topPlaceScore}><strong>{result.score}/100</strong><small>{result.count}/{result.total} preferences scored</small></span></button></li>)}</ol>
             )}
           </details>
           <section
             ref={mapRef}
-            className={styles.viewport}
+            className={`${styles.viewport}${mapExpanded ? ` ${styles.expandedViewport}` : ""}`}
             aria-label={`Interactive map of ${location.name}`}
           >
-            <div className={styles.locationBadge}>
-              <span aria-hidden="true" />
-              <h1>{view.name}</h1>
-            </div>
+            <button type="button" className={styles.expandMap} aria-label={mapExpanded ? "Exit full-screen map" : "Expand map"} aria-pressed={mapExpanded} onClick={() => { setMapExpanded((value) => !value); setMapInteractive(true); }}>
+              {mapExpanded ? <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3v5H3m13-5v5h5M8 21v-5H3m13 5v-5h5" /></svg> : <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" /></svg>}
+            </button>
             <div ref={mapContainer} className={styles.mapInteraction}>
-              <div className={styles.mapInteractionContent} inert={!mapInteractive}><MapExplorer location={location} view={view} selected={selected} communities={communities} isBookmarked={(id) => bookmarks.some((item) => item.key === bookmarkId(id, selected))} onBookmark={toggleBookmark} onStateSelect={setPendingState} /></div>
-              {!mapInteractive && <button type="button" className={styles.mapInteractionOverlay} onClick={() => setMapInteractive(true)}><span>Click to interact with the map</span></button>}
+              <div className={styles.mapInteractionContent} inert={!mapInteractive && !mapExpanded}><MapExplorer location={location} view={view} selected={selected} communities={communities} isBookmarked={(id) => bookmarks.some((item) => item.key === bookmarkId(id, selected))} onBookmark={toggleBookmark} onStateSelect={setPendingState} /></div>
+              {!mapInteractive && !mapExpanded && <button type="button" className={styles.mapInteractionOverlay} onClick={() => setMapInteractive(true)}><span>Click to interact with the map</span></button>}
             </div>
             <div className={styles.heatLegend} role="note">
               <div className={styles.scoreLegend}><span>Low</span><i /><span>High</span></div>

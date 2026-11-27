@@ -1,5 +1,8 @@
 "use client";
 
+import ArrowUpRight from "@/components/ArrowUpRight";
+
+
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -121,15 +124,15 @@ export default function ContributePage() {
 
   return <main className={styles.page}>
     <div className={styles.coverageNotice}>Commi is starting in Southwest Nigeria. More states are coming soon.</div>
-    <header className={styles.header}><Link className={styles.brand} href="/">commi<span>.</span></Link><div className={styles.headerActions}><Link className={`${styles.back} ${styles.desktopNav}`} href="/map/lagos">Explore map ↗</Link><BackButton /><ResearchNav /></div></header>
+    <header className={styles.header}><Link className={styles.brand} href="/">commi<span>.</span></Link><div className={styles.headerActions}><Link className={`${styles.back} ${styles.desktopNav}`} href="/map/lagos">Explore map <ArrowUpRight /></Link><BackButton /><ResearchNav /></div></header>
     <div className={styles.content}>
-      <div className={styles.researchTitleRow}><div className={styles.eyebrow}>COMMI RESEARCH</div><Link className={styles.reviewResearchLink} href="/commi-research/reviews">Review research ↗</Link></div>
+      <div className={styles.researchTitleRow}><div className={styles.eyebrow}>COMMI RESEARCH</div><Link className={styles.reviewResearchLink} href="/commi-research/reviews">Review research <ArrowUpRight /></Link></div>
       <h1>Help us know your area<span>.</span></h1>
       <section className={styles.researchMapSection} aria-label="Choose a community">
         {communitiesError && <p role="alert" className={styles.selectedPlace}>{communitiesError}</p>}
-        <div className={styles.locationControls}><button type="button" className={styles.rateAreaButton} onClick={() => { locationRequest.current++; setLocating(false); setPosition(null); setId(""); setAdjustingLocation(false); setEditing(false); setNaming(false); setLocationMessage(""); setLocationResult(""); setChoosingArea(true); setMapInteractive(true); mapContainer.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>Rate an area <span aria-hidden="true">↗</span></button><button type="button" className={styles.locateButton} disabled={locating} onClick={locate}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>{locating ? "Finding location…" : "Rate my location"}</button></div>
+        <div className={styles.locationControls}><button type="button" className={styles.rateAreaButton} onClick={() => { locationRequest.current++; setLocating(false); setPosition(null); setId(""); setAdjustingLocation(false); setEditing(false); setNaming(false); setLocationMessage(""); setLocationResult(""); setChoosingArea(true); setMapInteractive(true); mapContainer.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>Rate an area <span aria-hidden="true"><ArrowUpRight /></span></button><button type="button" className={styles.locateButton} disabled={locating} onClick={locate}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>{locating ? "Finding location…" : "Rate my location"}</button></div>
         {locationMessage && <p className={styles.locationMessage} role="status">{locationMessage}</p>}
-        {locationResult && <p className={styles.locationMessage} role="status">{locationResult} <Link href="/commi-research/submissions">My research ↗</Link></p>}
+        {locationResult && <p className={styles.locationMessage} role="status">{locationResult} <Link href="/commi-research/submissions">My research <ArrowUpRight /></Link></p>}
         <div className={styles.searchWrap}><label className={styles.field}>Search communities<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by community or local government" /></label>{query.trim() && <div className={styles.suggestions}><IncrementalList key={query + state} items={options}>{(visible) => visible.map((item) => <button type="button" key={item.id} onClick={() => selectCommunity(item.id)}><strong>{item.name}</strong><span>{item.area}, {item.state ?? "Lagos"}</span></button>)}</IncrementalList>{!options.length && <p>No communities found.</p>}</div>}</div>
         {selected && <p className={styles.selectedPlace}>Selected: <strong>{selected.name} · {selected.area}</strong></p>}
         {choosingArea && !selected && <p className={styles.mapHint} role="status">{state ? "Select a community on the map. Zoom in to see more." : "Select a state on the map to see its communities."}</p>}

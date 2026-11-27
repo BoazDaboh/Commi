@@ -1,5 +1,8 @@
 "use client";
 
+import ArrowUpRight from "@/components/ArrowUpRight";
+
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -69,14 +72,14 @@ export default function LocationNameForm({ position, accuracy, manualLocation, s
     <div className={styles.locationNamingBody}>
     {loading ? <p role="status">Finding nearby areas…</p> : <>
       <label className={`${styles.field} ${styles.locationNewName}`}>Enter a new name if you can’t find your area <span>Optional</span><input value={newName} onChange={(event) => { setNewName(event.target.value); if (event.target.value.trim()) setSuggestedName(""); setError(""); }} maxLength={100} placeholder="Enter new name" /></label>
-      {nearby.length > 0 && <fieldset className={styles.nearbyChoices}><legend>Is this your community?</legend>{nearby.map((item) => <label key={item.community_id}><input type="radio" name="nearby-community" value={item.community_id} disabled={item.area !== lga || item.state !== state} checked={communityId === item.community_id} onChange={() => { setCommunityId(item.community_id); setSuggestedName(item.community_name); setError(""); }} /><span><strong>{item.community_name}</strong><small>{item.area}, {item.state} · about {item.distance_m} m away{item.area !== lga || item.state !== state ? " · Different local government" : ""}</small></span></label>)}<Link href="/#feedback">A different community? Report it ↗</Link></fieldset>}
+      {nearby.length > 0 && <fieldset className={styles.nearbyChoices}><legend>Is this your community?</legend>{nearby.map((item) => <label key={item.community_id}><input type="radio" name="nearby-community" value={item.community_id} disabled={item.area !== lga || item.state !== state} checked={communityId === item.community_id} onChange={() => { setCommunityId(item.community_id); setSuggestedName(item.community_name); setError(""); }} /><span><strong>{item.community_name}</strong><small>{item.area}, {item.state} · about {item.distance_m} m away{item.area !== lga || item.state !== state ? " · Different local government" : ""}</small></span></label>)}<Link href="/#feedback">A different community? Report it <ArrowUpRight /></Link></fieldset>}
       {(!nearby.length || selected) && <>
         {suggestions.length > 0 && <div className={styles.locationSuggested}><h3>Suggested nearby names</h3><div className={styles.locationSuggestions} aria-label="Suggested nearby names">{suggestions.slice(0, 20).map((item, index) => <button type="button" className={index === 0 ? styles.locationSuggestionFirst : undefined} aria-pressed={suggestedName === item.suggested_name && !newName.trim()} key={`${item.community_id}:${item.suggested_name}`} onClick={() => { setSuggestedName(item.suggested_name); setNewName(""); setError(""); }}><span>{item.suggested_name}<small>{item.distance_m >= 1000 ? `${(item.distance_m / 1000).toFixed(1)} km` : `${item.distance_m} m`} away</small></span>{suggestedName === item.suggested_name && !newName.trim() && <strong aria-label="Selected">✓</strong>}</button>)}</div></div>}
         <p className={styles.locationPrivacy}>The community’s approximate location will appear on the map.</p>
       </>}
     </>}
     {error && <p className={styles.locationError} role="alert">{error}</p>}
-    {alreadyRated && <p className={styles.alreadyRated} role="alert">You’ve already rated within 500 m of this area. <Link href="/commi-research/submissions">My research ↗</Link></p>}
+    {alreadyRated && <p className={styles.alreadyRated} role="alert">You’ve already rated within 500 m of this area. <Link href="/commi-research/submissions">My research <ArrowUpRight /></Link></p>}
     {loadFailed && <button type="button" className={styles.locationRetry} onClick={() => { setLoading(true); setError(""); setRevision((value) => value + 1); }}>Retry</button>}
     </div>
     <div className={styles.locationNamingActions}><button type="button" onClick={onBack} disabled={busy}>Back</button><button type="button" onClick={() => void submit()} disabled={busy || loading || loadFailed || alreadyRated || (nearby.length > 0 && !selected)}>{busy ? "Submitting…" : "Submit research"}</button></div>

@@ -1,5 +1,8 @@
 "use client";
 
+import ArrowUpRight from "@/components/ArrowUpRight";
+
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import styles from "@/app/page.module.css";
@@ -70,7 +73,7 @@ export default function FeedbackForm() {
       </div>
       <div className={styles.feedbackActions}>
         <button type="submit" disabled={busy}>
-          {busy ? "Sending…" : "Send feedback"} <span aria-hidden="true">↗</span>
+          {busy ? "Sending…" : "Send feedback"} <span aria-hidden="true"><ArrowUpRight /></span>
         </button>
       </div>
       <p className={styles.feedbackStatus} role="status">

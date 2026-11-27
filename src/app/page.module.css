@@ -8,7 +8,7 @@
   color: #111;
   border-radius: 8px;
 }
-.coverageNotice { padding: 11px 20px; background: #fff1ea; color: #963f25; text-align: center; font-size: 12px; font-weight: 600; }
+.coverageNotice { padding: 11px 20px; background: #fff1ea; color: #963f25; text-align: center; font-size: 10px; font-weight: 600; }
 .header > nav .contributeLink { color: #ff805d; font-weight: 700; }
 .skip:focus {
   top: 15px;
@@ -52,7 +52,7 @@
 }
 .brand,
 .footerBrand {
-  font-size: 36px;
+  font-size: 34px;
   font-weight: 750;
   letter-spacing: -2.5px;
   line-height: 1;
@@ -65,7 +65,7 @@
   display: flex;
   gap: 32px;
   margin-left: 55px;
-  font-size: 12px;
+  font-size: 10px;
   color: #c1c1c1;
 }
 .header > nav a:hover,
@@ -73,7 +73,7 @@
   color: #ff967a;
 }
 .headerLink {
-  font-size: 12px;
+  font-size: 10px;
   padding: 11px 16px;
   border: 1px solid #424242;
   border-radius: 30px;
@@ -115,7 +115,7 @@
   padding: 50px 24px 32px;
 }
 .heroContent h1 {
-  font-size: clamp(34px, 3.5vw, 48px);
+  font-size: calc(clamp(34px, 3.5vw, 48px) - 2px);
   font-weight: 450;
   line-height: 1.2;
   letter-spacing: -0.04em;
@@ -160,7 +160,7 @@
   border: 0;
   color: #171717;
   background: transparent;
-  font-size: 13px;
+  font-size: 11px;
 }
 .searchForm input::placeholder {
   color: #767676;
@@ -173,7 +173,7 @@
   border-radius: 9px;
   padding: 17px 21px;
   color: #fff;
-  font-size: 12px;
+  font-size: 10px;
   white-space: nowrap;
   transition: background 0.2s;
 }
@@ -199,7 +199,7 @@
   color: #c9c9c9;
   border-radius: 20px;
   padding: 7px 12px;
-  font-size: 10px;
+  font-size: 8px;
   transition: border-color 0.2s;
 }
 .suggestions button:hover {
@@ -207,13 +207,13 @@
   color: white;
 }
 .searchNote {
-  font-size: 10px;
+  font-size: 8px;
   color: #a0a0a0;
   line-height: 1.5;
   margin: 16px 0 0;
 }
 .searchResult {
-  font-size: 12px;
+  font-size: 10px;
   line-height: 1.7;
   color: #ffb19e;
   max-width: 470px;
@@ -229,7 +229,7 @@
   scroll-margin-top: 10px;
 }
 .section h2 {
-  font-size: clamp(32px, 3.5vw, 46px);
+  font-size: calc(clamp(32px, 3.5vw, 46px) - 2px);
   font-weight: 450;
   letter-spacing: -1.9px;
   line-height: 1.14;
@@ -237,7 +237,7 @@
 }
 .section p:not(.quiet):not(.feedbackStatus) {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.9;
 }
 .about,
@@ -254,7 +254,7 @@
   margin-top: 0;
 }
 .quiet {
-  font-size: 11px;
+  font-size: 9px;
   line-height: 1.8;
   color: #737373;
 }
@@ -282,25 +282,25 @@
   padding: 16px 0;
   border-bottom: 1px solid var(--border);
   color: var(--accent);
-  font-size: 11px;
+  font-size: 9px;
 }
 .steps article > span > span {
   color: #aaa;
-  font-size: 16px;
+  font-size: 14px;
 }
 .steps h3 {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 550;
   margin: 24px 0 8px;
   letter-spacing: -0.3px;
 }
 .steps article > p {
-  font-size: 12px !important;
+  font-size: 10px !important;
   margin: 0;
 }
 .how > .quiet {
   margin: 28px 0 0;
-  font-size: 10px;
+  font-size: 8px;
 }
 .why {
   border-top: 1px solid var(--border);
@@ -317,10 +317,10 @@
   gap: 80px;
 }
 .feedback h2 {
-  font-size: 37px;
+  font-size: 35px;
   margin-top: 0;
 }
-.coffeeLink { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--accent); font-size: 14px; font-weight: 700; }
+.coffeeLink { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--accent); font-size: 12px; font-weight: 700; }
 .coffeeLink:hover { color: var(--accent-hover); }
 .feedbackForm {
   min-width: 0;
@@ -346,7 +346,7 @@
   background: transparent;
   color: var(--accent);
   font: inherit;
-  font-size: 13px;
+  font-size: 11px;
   line-height: 1.6;
 }
 .feedbackBlock input:focus,
@@ -375,18 +375,18 @@
   gap: 20px;
 }
 .feedbackActions > p {
-  font-size: 10px !important;
+  font-size: 8px !important;
   margin: 0;
   line-height: 1.6 !important;
   max-width: 165px;
 }
 .feedbackActions button {
-  font-size: 11px;
+  font-size: 9px;
   padding: 14px 18px;
 }
 .feedbackStatus {
   color: #a32d11;
-  font-size: 12px;
+  font-size: 10px;
   line-height: 1.8;
   margin-top: 17px;
 }
@@ -404,11 +404,11 @@
   gap: 20px;
 }
 .footerBrand {
-  font-size: 29px;
+  font-size: 27px;
 }
 .footerLinks { display: flex; align-items: center; gap: 24px; }
 .footerLinks a {
-  font-size: 11px;
+  font-size: 9px;
 }
 @media (max-width: 1100px) {
   .footer {
@@ -432,7 +432,7 @@
     gap: 15px;
   }
   .brand {
-    font-size: 31px;
+    font-size: 29px;
   }
   .header > nav {
     display: flex;
@@ -441,7 +441,7 @@
   }
   .header > nav a:not(.contributeLink) { display: none; }
   .headerLink {
-    font-size: 10px;
+    font-size: 8px;
     padding: 10px 14px;
   }
   .headerLink span {
@@ -451,7 +451,7 @@
     padding: 40px 22px 38px;
   }
   .heroContent h1 {
-    font-size: clamp(28px, 7vw, 38px);
+    font-size: calc(clamp(28px, 7vw, 38px) - 2px);
     letter-spacing: -0.04em;
     line-height: 1.2;
   }
@@ -467,16 +467,16 @@
     margin: 0 8px;
   }
   .searchForm input {
-    font-size: 16px;
+    font-size: 14px;
     padding: 13px 0;
   }
   .searchForm input::placeholder {
-    font-size: 12px;
+    font-size: 10px;
   }
   .searchForm button {
     width: 100%;
     margin-top: 4px;
-    font-size: 12px;
+    font-size: 10px;
     padding: 14px;
   }
   .suggestions {
@@ -485,10 +485,10 @@
   }
   .suggestions button {
     padding: 7px 10px;
-    font-size: 9px;
+    font-size: 7px;
   }
   .searchNote {
-    font-size: 9px;
+    font-size: 7px;
     max-width: 260px;
     margin-left: auto;
     margin-right: auto;
@@ -502,11 +502,11 @@
     gap: 24px;
   }
   .section h2 {
-    font-size: 35px;
+    font-size: 33px;
     letter-spacing: -1.4px;
   }
   .section p:not(.quiet):not(.feedbackStatus) {
-    font-size: 13px;
+    font-size: 11px;
   }
   .sectionTop {
     display: block;
@@ -531,15 +531,15 @@
     gap: 24px;
   }
   .feedback h2 {
-    font-size: 34px;
+    font-size: 32px;
   }
   .feedbackBlock input,
   .feedbackBlock textarea {
-    font-size: 16px;
+    font-size: 14px;
   }
   .feedbackBlock input::placeholder,
   .feedbackBlock textarea::placeholder {
-    font-size: 12px;
+    font-size: 10px;
   }
   .feedbackActions {
     gap: 15px;
@@ -568,5 +568,5 @@
 }
 
 /* Shared action styling */
-.searchForm button, .feedbackActions button { background: var(--action); color: #fff; }
-.searchForm button:hover, .feedbackActions button:hover { background: var(--action-hover); }
+.feedbackActions button { background: var(--action); color: #fff; }
+.feedbackActions button:hover { background: var(--action-hover); }

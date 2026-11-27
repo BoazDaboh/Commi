@@ -1,5 +1,8 @@
 "use client";
 
+import ArrowUpRight from "@/components/ArrowUpRight";
+
+
 import Link from "next/link";
 import BackButton from "@/components/maps/BackButton";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -216,7 +219,7 @@ export default function ResearchFeed({ embedded = false }: { embedded?: boolean 
 
   const tabs: { id: Tab; label: string }[] = embedded ? [{ id: "pending", label: "Pending" }, { id: "approved", label: "Approved" }, { id: "nullified", label: "Nullified" }] : [{ id: "all", label: "All" }, { id: "saved", label: "Saved" }];
   return <div className={embedded ? styles.researchFeedEmbedded : styles.page}>
-    {!embedded && <header className={styles.header}><Link className={styles.brand} href="/">commi<span>.</span></Link><div className={styles.headerActions}><Link className={`${styles.back} ${styles.desktopNav}`} href="/commi-research">Research map ↗</Link><BackButton /><ResearchNav /></div></header>}
+    {!embedded && <header className={styles.header}><Link className={styles.brand} href="/">commi<span>.</span></Link><div className={styles.headerActions}><Link className={`${styles.back} ${styles.desktopNav}`} href="/commi-research">Research map <ArrowUpRight /></Link><BackButton /><ResearchNav /></div></header>}
     <div className={styles.researchFeed}>
       <div className={styles.feedHeading}><h1>Research</h1>{embedded && <button type="button" role="switch" aria-checked={autoApprove} className={styles.autoApprove} disabled={!settingReady || settingBusy} onClick={toggleAutoApprove}>Auto-approve <span aria-hidden="true" /></button>}</div>
       <div className={styles.feedFilters}>
@@ -244,7 +247,7 @@ export default function ResearchFeed({ embedded = false }: { embedded?: boolean 
           </article>;
         })}</div>
         {!posts.length && !notice && <p className={styles.feedNotice}>{tab === "saved" && !userId ? "Log in to see saved research." : tab === "saved" ? "No saved research yet." : `No ${embedded ? tab + " " : ""}research yet.`}</p>}
-        {tab === "saved" && !userId && <Link className={styles.feedLogin} href="/login?next=%2Fcommi-research%2Freviews">Login or join ↗</Link>}
+        {tab === "saved" && !userId && <Link className={styles.feedLogin} href="/login?next=%2Fcommi-research%2Freviews">Login or join <ArrowUpRight /></Link>}
         {hasMore && <div className={styles.loadMore} ref={sentinel}><button type="button" disabled={loadingMore} onClick={() => void loadMore()}>{loadingMore ? "Loading…" : "Load more"}</button></div>}
       </>}
     </div>

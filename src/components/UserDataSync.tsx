@@ -116,5 +116,5 @@ export function UserDataSync({ children }: { children: ReactNode }) {
     const { data } = client.auth.onAuthStateChange((_event, session) => { window.setTimeout(() => { if (!disposed) void hydrate(session?.user.id ?? null); }, 0); });
     return () => { disposed = true; generation++; activeUser = null; window.clearTimeout(startupTimeout); window.removeEventListener("commi-user-data-sync-error", onError); data.subscription.unsubscribe(); };
   }, []);
-  return <UserContext.Provider value={{ ready }}>{failed && <div role="alert" style={{ background: "#fff0ea", color: "#963f25", padding: "10px 20px", textAlign: "center", fontSize: 12 }}>Account data could not sync. Changes remain on this device.</div>}{children}</UserContext.Provider>;
+  return <UserContext.Provider value={{ ready }}>{failed && <div role="alert" style={{ background: "#fff0ea", color: "#963f25", padding: "10px 20px", textAlign: "center", fontSize: 10 }}>Account data could not sync. Changes remain on this device.</div>}{children}</UserContext.Provider>;
 }

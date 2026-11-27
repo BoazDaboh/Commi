@@ -1,5 +1,8 @@
 "use client";
 
+import ArrowUpRight from "@/components/ArrowUpRight";
+
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -21,10 +24,10 @@ export default function ClientAccount({ position }: { position: "top" | "bottom"
   }, []);
   if (!ready) return null;
   if (position === "top") {
-    if (!user) return <Link href="/login" className={styles.clientMenuLogin}>Login or join <span>↗</span></Link>;
+    if (!user) return <Link href="/login" className={styles.clientMenuLogin}>Login or join <span><ArrowUpRight /></span></Link>;
     const name = user.user_metadata?.name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Account";
     return <div className={styles.clientMenuUser}><span className={styles.clientMenuAvatar} aria-hidden="true">{String(name).charAt(0).toUpperCase()}</span><strong>{String(name)}</strong></div>;
   }
   if (!user) return null;
-  return <button type="button" className={styles.clientMenuLogout} onClick={() => { void createClient().auth.signOut().then(() => { router.push("/"); router.refresh(); }); }}>Log out <span>↗</span></button>;
+  return <button type="button" className={styles.clientMenuLogout} onClick={() => { void createClient().auth.signOut().then(() => { router.push("/"); router.refresh(); }); }}>Log out <span><ArrowUpRight /></span></button>;
 }

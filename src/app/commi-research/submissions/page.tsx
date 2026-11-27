@@ -1,5 +1,8 @@
 "use client";
 
+import ArrowUpRight from "@/components/ArrowUpRight";
+
+
 import Link from "next/link";
 import BackButton from "@/components/maps/BackButton";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -113,9 +116,9 @@ export default function MyResearchPage() {
     finally { setDeletingId(null); }
   }
   return <main className={styles.page}>
-    <header className={styles.header}><Link className={styles.brand} href="/">commi<span>.</span></Link><div className={styles.headerActions}><Link className={`${styles.back} ${styles.desktopNav}`} href="/commi-research">Research map ↗</Link><BackButton /><ResearchNav /></div></header>
+    <header className={styles.header}><Link className={styles.brand} href="/">commi<span>.</span></Link><div className={styles.headerActions}><Link className={`${styles.back} ${styles.desktopNav}`} href="/commi-research">Research map <ArrowUpRight /></Link><BackButton /><ResearchNav /></div></header>
     <div className={styles.researchFeed}>
-      <div className={styles.feedHeading}><h1>My research</h1><Link className={styles.contributeLink} href="/commi-research">Contribute to research <span aria-hidden="true">↗</span></Link></div>
+      <div className={styles.feedHeading}><h1>My research</h1><Link className={styles.contributeLink} href="/commi-research">Contribute to research <span aria-hidden="true"><ArrowUpRight /></span></Link></div>
       {loading ? <p className={styles.feedNotice}>Loading…</p> : <>
         <div className={styles.feedList}>{items.map((item) => {
           const values = Object.values(item.scores).filter((value) => typeof value === "number");

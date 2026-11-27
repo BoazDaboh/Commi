@@ -20,11 +20,13 @@ html {
 }
 body {
   margin: 0;
+  font-size: 14px;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+.arrowUpRight { display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; flex-shrink: 0; }
 a {
   color: inherit;
   text-decoration: none;
@@ -41,6 +43,8 @@ a {
 button {
   cursor: pointer;
 }
+button:focus:not(:focus-visible) { outline: none; }
+button:active { outline: none !important; }
 button:focus-visible,
 a:focus-visible {
   outline: 3px solid var(--accent);

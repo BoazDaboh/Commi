@@ -20,5 +20,5 @@ export default function IncrementalList<T>({ items, children, pageSize = 30 }: {
     observer.observe(node);
     return () => { observer.disconnect(); if (timer) clearTimeout(timer); };
   }, [remaining, count, pageSize]);
-  return <>{children(items.slice(0, count))}{remaining && <div ref={sentinel} style={{ textAlign: "center", padding: "12px", fontSize: "12px", color: "#707368" }}><button type="button" onClick={() => setCount((current) => current + pageSize)} style={{ border: 0, background: "transparent", color: "inherit", cursor: "pointer" }}>{loading ? "Loading…" : "Load more"}</button></div>}</>;
+  return <>{children(items.slice(0, count))}{remaining && <div ref={sentinel} style={{ textAlign: "center", padding: "12px", fontSize: "10px", color: "#707368" }}><button type="button" onClick={() => setCount((current) => current + pageSize)} style={{ border: 0, background: "transparent", color: "inherit", cursor: "pointer" }}>{loading ? "Loading…" : "Load more"}</button></div>}</>;
 }

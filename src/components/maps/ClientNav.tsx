@@ -1,5 +1,8 @@
 "use client";
 
+import ArrowUpRight from "@/components/ArrowUpRight";
+
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId, useRef, type ReactNode } from "react";
@@ -32,19 +35,19 @@ export default function ClientNav({ onCompare, onPreferences }: { onCompare?: ()
       <div className={styles.clientMenuHeading}><span id={`${menuId}-title`} className={styles.clientMenuBrand}>commi<span>.</span></span><button type="button" className={styles.clientMenuClose} aria-label="Close menu" onClick={() => menuRef.current?.close()}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
       <ClientAccount position="top" />
       <nav aria-label="Main navigation">
-        <Link href="/" aria-current={pathname === "/" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="home">Home</NavLabel><span aria-hidden="true">↗</span></Link>
-        <Link href="/map/lagos" aria-current={pathname.startsWith("/map/") ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="map">Explore map</NavLabel><span aria-hidden="true">↗</span></Link>
-        <Link href="/bookmarks" aria-current={pathname === "/bookmarks" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="saved">Saved places</NavLabel><span aria-hidden="true">↗</span></Link>
-        {onCompare ? <button type="button" onClick={() => run(onCompare)}><NavLabel icon="compare">Compare communities</NavLabel><span aria-hidden="true">↗</span></button> : <Link href="/map/lagos?section=compare" onClick={() => menuRef.current?.close()}><NavLabel icon="compare">Compare communities</NavLabel><span aria-hidden="true">↗</span></Link>}
-        {onPreferences ? <button type="button" onClick={() => run(onPreferences)}><NavLabel icon="preferences">Preferences</NavLabel><span aria-hidden="true">↗</span></button> : <Link href="/map/lagos?preferences=1" onClick={() => menuRef.current?.close()}><NavLabel icon="preferences">Preferences</NavLabel><span aria-hidden="true">↗</span></Link>}
+        <Link href="/" aria-current={pathname === "/" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="home">Home</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></Link>
+        <Link href="/map/lagos" aria-current={pathname.startsWith("/map/") ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="map">Explore map</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></Link>
+        <Link href="/bookmarks" aria-current={pathname === "/bookmarks" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="saved">Saved places</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></Link>
+        {onCompare ? <button type="button" onClick={() => run(onCompare)}><NavLabel icon="compare">Compare communities</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></button> : <Link href="/map/lagos?section=compare" onClick={() => menuRef.current?.close()}><NavLabel icon="compare">Compare communities</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></Link>}
+        {onPreferences ? <button type="button" onClick={() => run(onPreferences)}><NavLabel icon="preferences">Preferences</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></button> : <Link href="/map/lagos?preferences=1" onClick={() => menuRef.current?.close()}><NavLabel icon="preferences">Preferences</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></Link>}
         <hr className={styles.clientMenuDivider} />
-        <Link className={styles.clientMenuResearch} href="/commi-research" aria-current={pathname === "/commi-research" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="research">Contribute data</NavLabel><span aria-hidden="true">↗</span></Link>
-        <Link className={styles.clientMenuResearch} href="/commi-research/submissions" aria-current={pathname === "/commi-research/submissions" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="rate">My research</NavLabel><span aria-hidden="true">↗</span></Link>
-        <Link className={styles.clientMenuResearch} href="/commi-research/reviews" aria-current={pathname === "/commi-research/reviews" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="rate">Review research</NavLabel><span aria-hidden="true">↗</span></Link>
-        <Link href="/#feedback" onClick={() => menuRef.current?.close()}><NavLabel icon="feedback">Feedback</NavLabel><span aria-hidden="true">↗</span></Link>
-        <a href="https://buymeamalt.com/@boaz_" target="_blank" rel="noopener noreferrer"><NavLabel icon="support">Buy me a coffee</NavLabel><span aria-hidden="true">↗</span></a>
+        <Link className={styles.clientMenuResearch} href="/commi-research" aria-current={pathname === "/commi-research" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="research">Contribute data</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></Link>
+        <Link className={styles.clientMenuResearch} href="/commi-research/submissions" aria-current={pathname === "/commi-research/submissions" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="rate">My research</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></Link>
+        <Link className={styles.clientMenuResearch} href="/commi-research/reviews" aria-current={pathname === "/commi-research/reviews" ? "page" : undefined} onClick={() => menuRef.current?.close()}><NavLabel icon="rate">Review research</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></Link>
+        <Link href="/#feedback" onClick={() => menuRef.current?.close()}><NavLabel icon="feedback">Feedback</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></Link>
+        <a href="https://buymeamalt.com/@boaz_" target="_blank" rel="noopener noreferrer"><NavLabel icon="support">Buy me a coffee</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></a>
       </nav>
-      <div className={styles.clientMenuBottom}><ClientAccount position="bottom" /><div className={styles.clientMenuFooter}><span>Built by Boaz</span><Link href="/data-sources">Data sources ↗</Link><a href="https://github.com/BoazDaboh/Commi" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div>
+      <div className={styles.clientMenuBottom}><ClientAccount position="bottom" /><div className={styles.clientMenuFooter}><span>Built by Boaz</span><Link href="/data-sources">Data sources <ArrowUpRight /></Link><a href="https://github.com/BoazDaboh/Commi" target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight /></a></div></div>
     </dialog>
   </>;
 }

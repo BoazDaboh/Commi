@@ -1,5 +1,8 @@
 "use client";
 
+import ArrowUpRight from "@/components/ArrowUpRight";
+
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -105,7 +108,7 @@ export default function ResearchEditor({ community, onPrepared }: { community: C
   }
   return <div className={`${researchStyles.researchEditor} ${styles.comparisonSurface}`}>
     <div className={researchStyles.editorHeading}><div><h2>Rate {community.name}</h2>{community.area && <p>{community.area}, {community.state ?? "Lagos"}</p>}</div></div>
-    {alreadyRated && <p className={researchStyles.alreadyRated} role="alert">You’ve already rated within 500 m of this area. <Link href="/commi-research/submissions">My research ↗</Link></p>}
+    {alreadyRated && <p className={researchStyles.alreadyRated} role="alert">You’ve already rated within 500 m of this area. <Link href="/commi-research/submissions">My research <ArrowUpRight /></Link></p>}
     <div className={styles.scorePage}><div className={styles.scorePageContent}><div className={styles.scoreLayout}>
       <div className={styles.scorePreferenceColumn}>{preferenceCategories.map((category) => {
         const items = preferences.filter((preference) => preference.category === category.name);
@@ -117,6 +120,6 @@ export default function ResearchEditor({ community, onPrepared }: { community: C
       })}</div>
       <aside className={styles.scoreSourceSection} aria-label="Add a review"><span className={styles.notePin} aria-hidden="true" /><label className={styles.field}>Add a review<textarea rows={7} placeholder="Share your experience of this community" value={review} onChange={(event) => { setReview(event.target.value); saveDraft(scores, event.target.value); }} maxLength={1000} /></label></aside>
     </div></div></div>
-    <div className={researchStyles.editorActions}><button type="button" disabled={busy || submitted || alreadyRated} onClick={submit}>{busy ? "Submitting…" : submitted ? "Submitted" : onPrepared ? "Continue" : "Submit for review"}</button>{message && <p role="status">{message}</p>}{submitted && <Link href="/commi-research/submissions">My research ↗</Link>}</div>
+    <div className={researchStyles.editorActions}><button type="button" disabled={busy || submitted || alreadyRated} onClick={submit}>{busy ? "Submitting…" : submitted ? "Submitted" : onPrepared ? "Continue" : "Submit for review"}</button>{message && <p role="status">{message}</p>}{submitted && <Link href="/commi-research/submissions">My research <ArrowUpRight /></Link>}</div>
   </div>;
 }

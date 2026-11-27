@@ -1,5 +1,8 @@
 "use client";
 
+import ArrowUpRight from "@/components/ArrowUpRight";
+
+
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { findLocation } from "@/lib/locations";
@@ -64,7 +67,7 @@ export default function CitySearch() {
           required
         />
         <button type="submit">
-          Find a city <span aria-hidden="true">↗</span>
+          Find a city <span aria-hidden="true"><ArrowUpRight /></span>
         </button>
       </form>
       <div className={styles.suggestions}>
