@@ -141,7 +141,7 @@ export default function Home() {
         <a href="#" className={styles.footerBrand}>
           commi<span>.</span>
         </a>
-        <div className={styles.footerLinks}><a href="/data-sources">Data sources <ArrowUpRight /></a><a href="/admin-login">Admin <ArrowUpRight /></a><a
+        <div className={styles.footerLinks}><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/data-sources">Data sources <ArrowUpRight /></a><a href="/admin-login">Admin <ArrowUpRight /></a><a
           href="https://github.com/BoazDaboh/Commi"
           target="_blank"
           rel="noopener noreferrer"

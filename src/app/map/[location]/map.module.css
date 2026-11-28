@@ -64,7 +64,7 @@
 .clientMenuPanel nav a span, .clientMenuPanel nav button span { color: #b2a7a0; }
 .clientMenuPanel nav .clientMenuLabel { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; }
 .clientMenuLabel svg { flex-shrink: 0; }
-.clientMenuFooter { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 20px; border-top: 1px solid #f0ece9; color: #8f8179; font-size: 10px; }
+.clientMenuFooter { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: auto; padding-top: 20px; border-top: 1px solid #f0ece9; color: #8f8179; font-size: 10px; }
 .clientMenuFooter a { color: var(--accent); font-weight: 650; }
 .menuSoon { color: #9c938e; }
 .menuSoon small { font-size: 8px; }

@@ -21,6 +21,8 @@
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: #eee9e4; }
 .google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 13px; border: 1px solid #e8e1dd; border-radius: 9px; background: white; color: #514740; font-size: 12px; font-weight: 650; }
 .google:disabled { opacity: .6; }
+.card .legalLinks { margin: 36px 0 0; color: #756961; font-size: 11px; text-align: center; }
+.legalLinks a { color: #a93c1d; text-decoration: underline; text-underline-offset: 3px; }
 
 .submit { background: var(--action); color: #fff; }
 .submit:hover:not(:disabled) { background: var(--action-hover); }

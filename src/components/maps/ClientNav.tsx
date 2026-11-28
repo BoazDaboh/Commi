@@ -47,7 +47,7 @@ export default function ClientNav({ onCompare, onPreferences }: { onCompare?: ()
         <Link href="/#feedback" onClick={() => menuRef.current?.close()}><NavLabel icon="feedback">Feedback</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></Link>
         <a href="https://buymeamalt.com/@boaz_" target="_blank" rel="noopener noreferrer"><NavLabel icon="support">Buy me a coffee</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></a>
       </nav>
-      <div className={styles.clientMenuBottom}><ClientAccount position="bottom" /><div className={styles.clientMenuFooter}><span>Built by Boaz</span><Link href="/data-sources">Data sources <ArrowUpRight /></Link><a href="https://github.com/BoazDaboh/Commi" target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight /></a></div></div>
+      <div className={styles.clientMenuBottom}><ClientAccount position="bottom" /><div className={styles.clientMenuFooter}><span>Built by Boaz</span><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/data-sources">Data sources <ArrowUpRight /></Link><a href="https://github.com/BoazDaboh/Commi" target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight /></a></div></div>
     </dialog>
   </>;
 }

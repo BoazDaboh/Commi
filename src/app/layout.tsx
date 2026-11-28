@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { PreferenceCatalogProvider } from "@/components/PreferenceCatalog";
 import { UserDataSync } from "@/components/UserDataSync";
+import StorageNotice from "@/components/StorageNotice";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body><UserDataSync><PreferenceCatalogProvider>{children}</PreferenceCatalogProvider></UserDataSync></body>
+      <body><UserDataSync><PreferenceCatalogProvider>{children}<StorageNotice /></PreferenceCatalogProvider></UserDataSync></body>
     </html>
   );
 }
