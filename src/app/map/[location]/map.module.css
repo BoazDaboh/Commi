@@ -41,13 +41,14 @@
 .headerResearch { color: var(--accent); font-size: 10px; font-weight: 700; white-space: nowrap; }
 .headerResearch:hover { color: var(--accent-hover); }
 .clientMenuButton:hover { background: var(--accent-hover); color: #fff; }
-.clientMenuPanel { position: fixed; inset: 0 0 0 auto; width: min(360px, 88vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 26px 24px; border: 0; background: #fff; box-shadow: -12px 0 40px #25191120; color: #302a26; }
+.clientMenuPanel { position: fixed; inset: 0 0 0 auto; width: min(360px, 88vw); max-width: none; height: 100vh; height: 100dvh; max-height: 100dvh; margin: 0; padding: 26px 24px; overflow-y: auto; overscroll-behavior: contain; border: 0; background: #fff; box-shadow: -12px 0 40px #25191120; color: #302a26; }
+.clientMenuPanel:focus { outline: none; }
 .clientMenuPanel[open] { display: flex; flex-direction: column; }
 .clientMenuPanel::backdrop { background: #221a16a0; }
 .clientMenuHeading { display: flex; align-items: center; justify-content: space-between; padding-bottom: 28px; border-bottom: 1px solid #f0ece9; }
 .clientMenuBrand { font-size: 27px; font-weight: 750; letter-spacing: -2px; }
 .clientMenuBrand span { color: var(--accent); }
-.clientMenuClose { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: #514942; }
+.clientMenuClose { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #514942; }
 .clientMenuClose:hover { color: var(--accent); }
 .clientMenuLogin { display: flex; justify-content: space-between; width: 100%; margin-top: 22px; padding: 13px 15px; border: 0; border-radius: 9px; background: var(--accent); color: white; font-size: 12px; font-weight: 700; }
 .clientMenuLogin:hover { background: var(--accent-hover); }
