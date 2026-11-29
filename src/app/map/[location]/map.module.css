@@ -41,11 +41,12 @@
 .headerResearch { color: var(--accent); font-size: 10px; font-weight: 700; white-space: nowrap; }
 .headerResearch:hover { color: var(--accent-hover); }
 .clientMenuButton:hover { background: var(--accent-hover); color: #fff; }
-.clientMenuPanel { position: fixed; inset: 0 0 0 auto; width: min(360px, 88vw); max-width: none; height: 100vh; height: 100dvh; max-height: 100dvh; margin: 0; padding: 26px 24px; overflow-y: auto; overscroll-behavior: contain; border: 0; background: #fff; box-shadow: -12px 0 40px #25191120; color: #302a26; }
+.clientMenuPanel { position: fixed; top: var(--menu-viewport-top, 0px); right: 0; bottom: auto; left: auto; width: min(360px, 88vw); max-width: none; height: 100vh; height: var(--menu-viewport-height, 100dvh); max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: #fff; box-shadow: -12px 0 40px #25191120; color: #302a26; }
 .clientMenuPanel:focus { outline: none; }
 .clientMenuPanel[open] { display: flex; flex-direction: column; }
 .clientMenuPanel::backdrop { background: #221a16a0; }
-.clientMenuHeading { display: flex; align-items: center; justify-content: space-between; padding-bottom: 28px; border-bottom: 1px solid #f0ece9; }
+.clientMenuHeading { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; padding: max(20px, env(safe-area-inset-top)) 24px 20px; border-bottom: 1px solid #f0ece9; }
+.clientMenuBody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 24px 16px; }
 .clientMenuBrand { font-size: 27px; font-weight: 750; letter-spacing: -2px; }
 .clientMenuBrand span { color: var(--accent); }
 .clientMenuClose { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #514942; }
@@ -53,8 +54,18 @@
 .clientMenuLogin { display: flex; justify-content: space-between; width: 100%; margin-top: 22px; padding: 13px 15px; border: 0; border-radius: 9px; background: var(--accent); color: white; font-size: 12px; font-weight: 700; }
 .clientMenuLogin:hover { background: var(--accent-hover); }
 .clientMenuUser { display: flex; align-items: center; gap: 11px; margin-top: 22px; padding: 12px; border-radius: 10px; background: #fff3ed; color: #4c342b; font-size: 12px; overflow-wrap: anywhere; }
+.clientMenuUser strong { min-width: 0; }
+.clientMenuEditName { flex-shrink: 0; margin-left: auto; padding: 6px; border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: 700; }
+.clientMenuNameForm { display: grid; gap: 8px; margin-top: 12px; }
+.clientMenuNameForm label { color: #514942; font-size: 11px; font-weight: 700; }
+.clientMenuNameForm input { min-width: 0; width: 100%; padding: 10px 12px; border: 1px solid #e8e1dd; border-radius: 8px; background: #fff; color: #29231f; }
+.clientMenuNameForm > div { display: flex; gap: 8px; }
+.clientMenuNameForm button { padding: 9px 12px; border: 0; border-radius: 7px; background: #171717; color: #fff; font: inherit; font-size: 11px; font-weight: 700; }
+.clientMenuNameForm button + button { background: #f4f0ed; color: #514942; }
+.clientMenuNameForm button:disabled { opacity: .5; }
+.clientMenuNameForm p { margin: 0; color: #a73525; font-size: 11px; }
 .clientMenuAvatar { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: #fbe1d5; color: var(--accent); font-size: 12px; font-weight: 750; }
-.clientMenuBottom { margin-top: auto; }
+.clientMenuBottom { flex-shrink: 0; padding: 0 24px max(20px, env(safe-area-inset-bottom)); }
 .clientMenuLogout { display: flex; justify-content: space-between; width: 100%; padding: 12px; border: 0; border-radius: 9px; background: transparent; color: #7b6d65; font-size: 11px; font-weight: 650; text-align: left; }
 .clientMenuLogout:hover { background: #fff1eb; color: var(--accent); }
 .clientMenuPanel nav { display: grid; gap: 4px; padding-top: 20px; }
@@ -681,13 +692,16 @@
 .lgaMapName:focus-visible span, .communityMapName:focus-visible span { outline: 2px solid #c63214; outline-offset: 2px; border-radius: 3px; }
 
 /* Community popup */
-.communitySheet { position: fixed; inset: auto 0 0; width: 100vw; width: 100dvw; max-width: none; height: 70vh; height: 70dvh; max-height: 70dvh; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; border: 1px solid rgba(255,255,255,.7); border-bottom: 0; border-radius: 24px 24px 0 0; background: rgba(255,255,255,.88); color: #29231f; box-shadow: 0 -14px 50px #21150e25; backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%); animation: communitySheetIn .25s ease-out; }
+.communitySheet { position: fixed; inset: auto 0 0; width: 100vw; width: 100dvw; max-width: none; height: 70vh; height: 70dvh; max-height: 70dvh; margin: 0; padding: 0; overflow: hidden; overscroll-behavior: contain; border: 1px solid rgba(255,255,255,.7); border-bottom: 0; border-radius: 24px 24px 0 0; background: rgba(255,255,255,.88); color: #29231f; box-shadow: 0 -14px 50px #21150e25; backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%); animation: communitySheetIn .25s ease-out; transition: transform .2s ease-out; }
 .communitySheet::backdrop { background: #21181066; }
+.communitySheet:focus { outline: none; }
 @keyframes communitySheetIn { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .communitySheet { animation: none; } }
-.sheetContent { width: min(680px, 100%); margin: 0 auto; padding: 12px 24px max(28px, env(safe-area-inset-bottom)); }
-.sheetHandle { display: block; width: 42px; height: 4px; margin: 0 auto 20px; border-radius: 4px; background: #c8beb7; }
-.sheetHeader { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.sheetContent { display: flex; flex-direction: column; width: min(680px, 100%); height: 100%; margin: 0 auto; padding: 12px 24px max(28px, env(safe-area-inset-bottom)); }
+.sheetHandle { display: grid; flex-shrink: 0; width: 80px; height: 28px; margin: -4px auto 0; place-items: center; touch-action: none; cursor: grab; }
+.sheetHandle::before { content: ""; width: 42px; height: 4px; border-radius: 4px; background: #c8beb7; }
+.sheetHeader { display: flex; flex-shrink: 0; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.sheetBody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .sheetIdentity { min-width: 0; }
 .sheetIdentity h2 { margin: 0; font-size: calc(clamp(25px, 5vw, 34px) - 2px); letter-spacing: -.04em; line-height: 1.1; overflow-wrap: anywhere; }
 .sheetIdentity p { margin: 7px 0 0; color: #81746d; font-size: 11px; }
@@ -849,3 +863,54 @@
 .popupRateLink { display: block; width: 100%; margin-top: 12px; padding: 11px 12px; border-radius: 9px; background: var(--action); color: #fff !important; text-align: center; font-size: 10px; font-weight: 700; }
 .popupRateLink:hover { background: var(--action-hover); }
 .popupReport { display: block; margin-top: 10px; color: var(--accent) !important; text-align: center; font-size: 9px; font-weight: 700; }
+
+/* Full-screen client map */
+.fullMapPage { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; min-height: 0; padding: 0; overflow: hidden; background: #eeeae5; }
+.fullMapPage .fullMapHeader { position: fixed; z-index: 2000; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; min-height: 72px; padding: max(12px, env(safe-area-inset-top)) 20px 12px; box-shadow: 0 2px 12px #0000000d; }
+.fullMapViewport { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+.floatingMapControls { position: fixed; z-index: 1500; top: calc(84px + env(safe-area-inset-top)); left: 16px; right: 16px; width: min(680px, calc(100% - 32px)); }
+.floatingMapControls .mapPreferences { gap: 8px; padding: 8px 10px; border-radius: 12px; background: #fff; box-shadow: 0 5px 20px #21150e26; }
+.floatingMapControls .mapPreferences button { display: inline-flex; align-items: center; gap: 4px; padding: 10px 12px; }
+.floatingMapControls .topPlaces { margin: 8px 0 0; }
+.floatingMapControls .topPlaces summary { padding: 9px 14px; }
+.floatingMapControls .topPlaces summary strong { color: var(--accent); font-weight: 900; }
+.floatingMapControls .topPlaces summary > span { color: #29231f; }
+.floatingMapControls .topPlaces ol { max-height: min(380px, 35dvh); }
+.floatingSearch { position: relative; margin-top: 8px; }
+.searchToggle { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 10px 14px; border: 0; border-radius: 9px; background: #fff; color: #29231f; font: inherit; font-size: 12px; font-weight: 750; box-shadow: 0 5px 20px #21150e26; }
+.floatingSearch .search { margin-top: 8px; }
+.floatingSearch .search form { box-shadow: 0 5px 20px #21150e26; }
+.mapSearchSuggestions { position: absolute; z-index: 5; top: 100%; left: 0; right: 0; max-height: min(240px, 30dvh); overflow-y: auto; border-radius: 10px; background: #fff; box-shadow: 0 5px 20px #21150e26; }
+.mapSearchSuggestions button { display: block; width: 100%; padding: 11px 14px; border: 0; background: transparent; color: #29231f; text-align: left; font: inherit; }
+.mapSearchSuggestions button:hover { background: #fff1e9; }
+.fullMapViewport .reset { top: auto; right: 16px; bottom: 194px; }
+.mapZoom { position: absolute; z-index: 1000; right: 16px; bottom: 100px; display: grid; overflow: hidden; border-radius: 10px; background: #fff; box-shadow: 0 3px 16px #00000018; }
+.mapZoom button { display: grid; width: 40px; height: 40px; place-items: center; padding: 0; border: 0; background: #fff; color: #29231f; }
+.mapZoom button + button { border-top: 1px solid #eee9e4; }
+.mapZoom button:hover { background: #f5f5f5; }
+.fullMapViewport .heatLegend { bottom: 100px; left: 16px; }
+.fullMapViewport .map :global(.leaflet-control-zoom) { margin-bottom: 94px; }
+.fullMapViewport .map :global(.leaflet-control-attribution) { margin-bottom: 70px; }
+.fullMapPage > .bookmarkNotice { position: fixed; z-index: 2100; top: 76px; left: 16px; right: 16px; }
+.compareLauncher { position: fixed; z-index: 1600; left: 50%; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(520px, 100%); min-height: 68px; padding: 20px 24px max(16px, env(safe-area-inset-bottom)); border: 0; border-radius: 18px 18px 0 0; background: #fff; color: #29231f; box-shadow: 0 -5px 24px #21150e26; font: inherit; font-size: 13px; font-weight: 750; text-align: left; touch-action: none; transform: translateX(-50%); }
+.compareLauncherHandle { position: absolute; top: 8px; left: 50%; width: 42px; height: 4px; border-radius: 4px; background: #c8beb7; transform: translateX(-50%); }
+.compareLauncher svg { color: var(--accent); }
+.compareSheet { position: fixed; inset: auto 0 0; width: 100%; max-width: none; height: 75vh; height: 75dvh; max-height: 75dvh; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 22px 22px 0 0; background: #fff; color: #29231f; box-shadow: 0 -12px 40px #21150e30; transition: transform .2s ease-out; }
+.compareSheet:focus { outline: none; }
+.compareSheet::backdrop { background: #21181055; }
+.compareSheetContent { display: flex; flex-direction: column; width: min(760px, 100%); height: 100%; margin: auto; padding: 8px 20px max(16px, env(safe-area-inset-bottom)); }
+.compareSheetHandle { display: grid; flex-shrink: 0; width: 80px; height: 28px; margin: 0 auto; place-items: center; touch-action: none; cursor: grab; }
+.compareSheetHandle::before { content: ""; width: 42px; height: 4px; border-radius: 4px; background: #c8beb7; }
+.compareSheetHeader { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; }
+.compareSheetHeader h2 { margin: 0; font-size: 18px; letter-spacing: -.03em; }
+.compareSheetHeader button { display: grid; width: 40px; height: 40px; place-items: center; padding: 0; border: 0; background: transparent; color: #514942; }
+.compareSheetBody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.compareSheetBody .clientCompareAdmin { margin: 0; }
+@media (max-width: 700px) {
+  .fullMapPage .fullMapHeader { padding-inline: 18px; }
+  .fullMapViewport { height: 100vh; height: 100dvh; margin: 0; border-radius: 0; }
+  .floatingMapControls { left: 12px; right: 12px; width: calc(100% - 24px); }
+  .fullMapViewport .heatLegend { left: 12px; bottom: 100px; }
+  .fullMapViewport .reset { right: 12px; bottom: 194px; }
+  .mapZoom { right: 12px; }
+}

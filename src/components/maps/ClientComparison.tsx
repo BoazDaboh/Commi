@@ -41,7 +41,7 @@ function record(storageKey: string, ids: [string, string], selected: string[], c
   write(storageKey, { ...data, history: [entry, ...data.history.filter((item) => item.key !== key)].slice(0, 20) });
 }
 
-export default function ClientComparison({ state, communities, selected, onPreferencesChange }: { state: string; communities: Community[]; selected: string[]; onPreferencesChange: (ids: string[]) => void }) {
+export default function ClientComparison({ state, communities, selected, onPreferencesChange, compact = false }: { state: string; communities: Community[]; selected: string[]; onPreferencesChange: (ids: string[]) => void; compact?: boolean }) {
   const { all: preferences } = usePreferenceCatalog();
   const storageKey = `commi:client-comparisons:${state}:v1`;
   const subscribeState = useCallback((callback: () => void) => subscribe(storageKey, callback), [storageKey]);
@@ -67,7 +67,7 @@ export default function ClientComparison({ state, communities, selected, onPrefe
   const options = communities.filter((community) => `${community.name} ${community.area} ${(community.aliases ?? []).join(" ")}`.toLowerCase().includes(query.trim().toLowerCase()));
   return <div className={`${styles.clientCompareAdmin} ${s.comparisonSurface}`}>
     <section ref={resultRef} tabIndex={-1} className={s.compareSection} aria-labelledby="client-compare-title">
-      <div className={s.mapSectionHeading}><div><h2 id="client-compare-title">Compare communities</h2></div><div className={s.compareActions}>
+      <div className={s.mapSectionHeading}><div><h2 id="client-compare-title" className={compact ? styles.srOnly : undefined}>Compare communities</h2></div><div className={s.compareActions}>
         {results.every(Boolean) && <button type="button" className={s.compareReset} onClick={() => { setOpenPicker(null); if (!write(storageKey, { ...data, ids: ["", ""] })) setNotice("Could not reset your comparison."); }}>Reset</button>}
         <details className={s.compareInfo}><summary title="How comparison works"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><circle cx="12" cy="8" r=".85" fill="currentColor" stroke="none" /></svg><span>How it works</span></summary><div><strong>How comparison works</strong><p>The aggregate is the equal-weight average of the selected preferences with scores. Unknown scores are excluded; check the coverage count.</p><p>Ratings: Very poor = 0, Poor = 25, Fair = 50, Good = 75, Excellent = 100. Other scores use the nearest rating label.</p><p>Sign in to sync comparisons across devices.</p></div></details>
       </div></div>

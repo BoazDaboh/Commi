@@ -54,15 +54,17 @@
 .locationPin { background: transparent; border: 0; filter: drop-shadow(0 3px 4px #22130f66); cursor: grab; }
 .locationPin:active { cursor: grabbing; }
 .locationMessage { margin: 10px 0 0; color: #6f625b; font-size: 10px; line-height: 1.5; }
-.locationNaming { position: fixed; inset: auto 0 0; width: 100vw; width: 100dvw; max-width: none; height: 60vh; height: 60dvh; max-height: 60dvh; margin: 0; padding: 0; overflow: hidden; overscroll-behavior: contain; border: 0; border-radius: 24px 24px 0 0; background: #fff; color: #29231f; box-shadow: 0 -14px 50px #21150e25; animation: locationSheetIn .25s ease-out; }
+.locationNaming { position: fixed; inset: auto 0 0; width: 100vw; width: 100dvw; max-width: none; height: 65vh; height: 65dvh; max-height: 65dvh; margin: 0; padding: 0; overflow: hidden; overscroll-behavior: contain; border: 0; border-radius: 24px 24px 0 0; background: #fff; color: #29231f; box-shadow: 0 -14px 50px #21150e25; animation: locationSheetIn .25s ease-out; transition: transform .2s ease-out; }
+.locationNaming:focus { outline: none; }
 .locationNaming::backdrop { background: #21181066; }
 @keyframes locationSheetIn { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .locationNaming { animation: none; } }
 .locationNamingContent { display: flex; flex-direction: column; width: min(680px, 100%); height: 100%; margin: 0 auto; padding: 12px 24px max(20px, env(safe-area-inset-bottom)); }
 .locationNamingBody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .locationNamingContent > p { font-size: 11px; }
-.locationNamingHandle { display: block; width: 42px; height: 4px; margin: 0 auto 20px; border-radius: 4px; background: #c8beb7; }
-.locationNamingHeader { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.locationNamingHandle { display: grid; flex-shrink: 0; width: 80px; height: 28px; margin: -4px auto 0; place-items: center; touch-action: none; cursor: grab; }
+.locationNamingHandle::before { content: ""; width: 42px; height: 4px; border-radius: 4px; background: #c8beb7; }
+.locationNamingHeader { display: flex; flex-shrink: 0; justify-content: space-between; align-items: center; gap: 16px; }
 .locationNamingHeader h2 { margin: 0; font-size: calc(clamp(23px, 5vw, 30px) - 2px); letter-spacing: -.03em; }
 .locationNamingHeader button { display: grid; width: 42px; height: 42px; flex: none; place-items: center; padding: 0; border: 0; background: transparent; color: #514942; cursor: pointer; }
 .nearbyChoices { display: grid; gap: 8px; margin: 20px 0 0; padding: 0; border: 0; }
@@ -74,7 +76,7 @@
 .nearbyChoices a, .locationRetry { color: var(--accent); font-size: 10px; font-weight: 700; }
 .locationSuggested { margin-top: 24px; }
 .locationSuggested h3 { margin: 0 0 10px; color: #514942; font-size: 11px; font-weight: 750; }
-.locationSuggestions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; max-height: 240px; overflow-y: auto; padding: 2px; scrollbar-width: thin; }
+.locationSuggestions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding: 2px; }
 .locationSuggestions button { display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; min-width: 0; padding: 9px 13px; border: 0; border-radius: 14px; background: #f4f2f0; color: #302925; text-align: left; font: inherit; font-size: 13px; font-weight: 500; letter-spacing: -.035em; line-height: 1.1; cursor: pointer; transition: transform 140ms ease, box-shadow 140ms ease; }
 .locationSuggestions button:nth-child(3n+2) { font-size: 11px; }
 .locationSuggestions button:nth-child(3n+3) { font-size: 14px; }
@@ -87,7 +89,9 @@
 .locationSuggestions button.locationSuggestionFirst small { color: #e1f1e7; }
 .locationSuggestions button.locationSuggestionFirst[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #fff; }
 .locationSuggestions button > strong { flex-shrink: 0; color: inherit; font-size: 12px; }
-.locationNewName { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 7px; }
+.locationNewName { flex-shrink: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 7px; }
+.locationNewName strong { color: #29231f; font-weight: 850; }
+.locationNewName em { color: var(--accent); font-style: normal; }
 .locationNewName span { color: #b42318; font-size: 9px; font-weight: 700; }
 .locationNewName input { grid-column: 1 / -1; }
 .locationPrivacy { margin: 14px 0 0; color: #81746d; font-size: 10px; }
@@ -126,6 +130,7 @@
 .mapInteractionOverlay span { padding: 10px 14px; border-radius: 20px; background: #28201be8; font-size: 10px; font-weight: 650; }
 .mapInteractionOverlay:hover { background: #2d21152c; }
 .map { background: #f4f3ef; }
+.researchMapOverview :global(.leaflet-tile-pane) { visibility: hidden; }
 .stateLabel { display: flex; align-items: center; justify-content: center; overflow: visible; }
 .stateLabel span { padding: 5px 8px; border-radius: 6px; background: #fffdf9e8; color: #a83c20; font-size: 10px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 8px #4b271411; }
 .searchWrap { position: relative; z-index: 1600; margin-bottom: 18px; }
@@ -254,3 +259,40 @@
 .editorActions button, .actions button, .rateCommunity, .communityPickerButton { background: var(--action); color: #fff; }
 .editorActions button:hover:not(:disabled), .actions button:hover:not(:disabled), .rateCommunity:hover, .communityPickerButton:hover { background: var(--action-hover); }
 .field input, .field select, .field textarea { background: var(--surface); color: var(--foreground); }
+
+/* Full-screen research map */
+.researchFullPage { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.researchTopBar { position: fixed; z-index: 2000; top: 0; left: 0; right: 0; background: #fff; }
+.researchTopBar .coverageNotice { padding: 7px 16px; }
+.researchTopBar .header { position: relative; padding: 12px clamp(18px, 4vw, 40px); }
+.researchFullPage .content { width: 100%; margin: 0; }
+.researchFullPage .researchMapSection { position: fixed; inset: 0; margin: 0; }
+.researchFullPage .mapInteraction { position: absolute; inset: 0; }
+.researchFullPage .mapInteraction > div { height: 100%; }
+.researchFullPage .map, .researchFullPage .mapLoading { width: 100%; height: 100%; border-radius: 0; }
+.researchZoom { position: absolute; z-index: 1000; right: 12px; bottom: 76px; display: grid; overflow: hidden; border-radius: 10px; background: #fff; box-shadow: 0 3px 16px #00000018; }
+.researchZoom button { display: grid; width: 40px; height: 40px; place-items: center; padding: 0; border: 0; background: #fff; color: #29231f; }
+.researchZoom button + button { border-top: 1px solid #eee9e4; }
+.researchZoom button:hover { background: #f5f5f5; }
+.researchFloatingControls { position: absolute; z-index: 1200; top: 112px; left: 16px; right: 16px; width: min(680px, calc(100% - 32px)); padding: 12px; border-radius: 12px; background: #fff; box-shadow: 0 5px 20px #21150e26; }
+.researchFloatingControls .researchTitleRow { margin-bottom: 12px; }
+.researchFullPage .researchTitle { margin: 0; color: var(--accent); font-size: 13px; font-weight: 850; letter-spacing: 0; line-height: 1.2; }
+.researchFloatingControls .locationControls { gap: 8px; }
+.researchFloatingControls .searchWrap { margin: 0; }
+.researchFloatingControls .searchWrap .field { margin-top: 12px; }
+.researchFloatingControls .selectedPlace, .researchFloatingControls .mapHint, .researchFloatingControls .locationMessage { margin: 10px 0 0; }
+.researchFullPage .confirmLocation { position: absolute; z-index: 1200; bottom: 72px; left: 50%; margin: 0; transform: translateX(-50%); white-space: nowrap; }
+.researchFullPage .mapPrivacy { position: absolute; z-index: 1000; bottom: 29px; left: 12px; width: min(550px, calc(100% - 82px)); margin: 0; padding: 7px 9px; border-radius: 7px; background: #fff; box-shadow: 0 2px 10px #0002; }
+.researchFullPage .mapCredit { position: absolute; z-index: 1000; bottom: 4px; left: 12px; margin: 0; padding: 2px 5px; border-radius: 4px; background: #ffffffdb; }
+.researchFullPage .editorSection { position: fixed; z-index: 1800; inset: auto 0 0; display: flex; flex-direction: column; height: 82vh; height: 82dvh; margin: 0; padding: 0; overflow: hidden; border-radius: 22px 22px 0 0; background: #fff; box-shadow: 0 -12px 40px #21150e30; transition: height .22s ease-out; }
+.researchFullPage .editorSection.editorCollapsed { height: 20vh; height: 20dvh; }
+.editorPanelHeader { position: relative; flex-shrink: 0; height: 58px; border-bottom: 1px solid #f0ece9; }
+.editorPanelHandle { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 20px 50px 6px; border: 0; background: transparent; color: #29231f; font: inherit; font-size: 13px; font-weight: 750; touch-action: none; cursor: grab; }
+.editorPanelNotch { position: absolute; top: 10px; left: 50%; width: 42px; height: 4px; border-radius: 4px; background: #c8beb7; transform: translateX(-50%); }
+.editorPanelBody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px clamp(20px, 4vw, 48px) max(30px, env(safe-area-inset-bottom)); }
+.researchEditorClose { position: absolute; top: 9px; right: 14px; display: grid; width: 40px; height: 40px; place-items: center; padding: 0; border: 0; border-radius: 8px; background: #fff; color: #514942; }
+@media (max-width: 700px) {
+  .researchFloatingControls { top: 108px; left: 12px; right: 12px; width: calc(100% - 24px); }
+  .researchFullPage .editorSection { height: 80vh; height: 80dvh; }
+  .editorPanelBody { padding-inline: 18px; }
+}

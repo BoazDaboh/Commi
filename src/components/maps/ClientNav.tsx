@@ -5,7 +5,7 @@ import ArrowUpRight from "@/components/ArrowUpRight";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import ClientAccount from "@/components/ClientAccount";
 import styles from "@/app/map/[location]/map.module.css";
 
@@ -28,11 +28,32 @@ export default function ClientNav({ onCompare, onPreferences }: { onCompare?: ()
   const pathname = usePathname();
   const menuRef = useRef<HTMLDialogElement>(null);
   const menuId = useId();
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const panel = menuRef.current;
+    const viewport = window.visualViewport;
+    if (!panel || !viewport) return;
+    const update = () => {
+      panel.style.setProperty("--menu-viewport-height", `${viewport.height}px`);
+      panel.style.setProperty("--menu-viewport-top", `${viewport.offsetTop}px`);
+    };
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    return () => {
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+      panel.style.removeProperty("--menu-viewport-height");
+      panel.style.removeProperty("--menu-viewport-top");
+    };
+  }, [menuOpen]);
   function run(action: () => void) { menuRef.current?.close(); action(); }
   return <>
-    <button type="button" className={styles.clientMenuButton} aria-label="Open menu" aria-haspopup="dialog" aria-controls={menuId} onClick={() => menuRef.current?.showModal()}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" /></svg></button>
-    <dialog id={menuId} ref={menuRef} className={styles.clientMenuPanel} aria-labelledby={`${menuId}-title`} autoFocus onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+    <button type="button" className={styles.clientMenuButton} aria-label="Open menu" aria-haspopup="dialog" aria-controls={menuId} onClick={() => { menuRef.current?.showModal(); setMenuOpen(true); }}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" /></svg></button>
+    <dialog id={menuId} ref={menuRef} className={styles.clientMenuPanel} aria-labelledby={`${menuId}-title`} autoFocus onClose={() => setMenuOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className={styles.clientMenuHeading}><span id={`${menuId}-title`} className={styles.clientMenuBrand}>commi<span>.</span></span><button type="button" className={styles.clientMenuClose} aria-label="Close menu" onClick={() => menuRef.current?.close()}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+      <div className={styles.clientMenuBody}>
       <ClientAccount position="top" />
       <nav aria-label="Main navigation">
         <Link href="/" aria-current={pathname === "/" ? "page" : undefined} onClick={(event) => { menuRef.current?.close(); if (pathname === "/") { event.preventDefault(); window.history.replaceState(window.history.state, "", "/"); window.scrollTo({ top: 0, behavior: "instant" }); } }}><NavLabel icon="home">Home</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></Link>
@@ -47,7 +68,8 @@ export default function ClientNav({ onCompare, onPreferences }: { onCompare?: ()
         <Link href="/#feedback" onClick={() => menuRef.current?.close()}><NavLabel icon="feedback">Feedback</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></Link>
         <a href="https://buymeamalt.com/@boaz_" target="_blank" rel="noopener noreferrer"><NavLabel icon="support">Buy me a coffee</NavLabel><span aria-hidden="true"><ArrowUpRight /></span></a>
       </nav>
-      <div className={styles.clientMenuBottom}><ClientAccount position="bottom" /><div className={styles.clientMenuFooter}><span>Built by Boaz</span><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/data-sources">Data sources <ArrowUpRight /></Link><a href="https://github.com/BoazDaboh/Commi" target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight /></a></div></div>
+      </div>
+      <div className={styles.clientMenuBottom}><ClientAccount position="bottom" /><div className={styles.clientMenuFooter}><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/data-sources">Data sources <ArrowUpRight /></Link><a href="https://github.com/BoazDaboh/Commi" target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight /></a></div></div>
     </dialog>
   </>;
 }

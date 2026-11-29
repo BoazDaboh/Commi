@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { MapContainer, TileLayer, ZoomControl, useMap } from "react-leaflet";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { DomEvent } from "leaflet";
+import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import StateBoundary from "./StateBoundary";
 import MapStatePicker from "./MapStatePicker";
 import ScoreMarkers from "./ScoreMarkers";
@@ -43,6 +44,16 @@ function ResetView({ view }: { view: MapView }) {
       </svg>
     </button>
   );
+}
+
+function MapZoom() {
+  const map = useMap();
+  const control = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (control.current) DomEvent.disableClickPropagation(control.current); }, []);
+  return <div ref={control} className={styles.mapZoom}>
+    <button type="button" aria-label="Zoom in" onClick={() => map.zoomIn()}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+    <button type="button" aria-label="Zoom out" onClick={() => map.zoomOut()}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+  </div>;
 }
 
 export default function InteractiveMap({
@@ -101,7 +112,7 @@ export default function InteractiveMap({
         <ScoreMarkers lgaCenters={lgaCenters} communities={communities} selected={selected} isBookmarked={isBookmarked} onBookmark={onBookmark} />
         <StateBoundary slug={location.slug} />
         <MapStatePicker current={location.slug} onChoose={onStateSelect} />
-        <ZoomControl position="bottomright" />
+        <MapZoom />
         <ResetView view={view} />
       </MapContainer>
       {fallbackError && (

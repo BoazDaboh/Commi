@@ -36,6 +36,9 @@ function Drawer({
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    if (dialog && document.activeElement === dialog.querySelector('[aria-label^="Close"]')) {
+      dialog.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+    }
     return () => dialog?.close();
   }, []);
   return (
@@ -61,7 +64,7 @@ function Drawer({
       <div className={styles.drawerHeader}>
         <div>
           <span className={styles.eyebrow}>WORKSPACE</span>
-          <h2 id="editor-title">{title}</h2>
+          <h2 id="editor-title" tabIndex={-1}>{title}</h2>
           <p id="editor-subtitle">{subtitle}</p>
         </div>
         <button

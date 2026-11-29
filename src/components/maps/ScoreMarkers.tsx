@@ -15,6 +15,7 @@ import { preferenceAggregate, scoreLabel } from "@/lib/map-scoring";
 import type { Community, Preference } from "@/lib/admin";
 import styles from "@/app/map/[location]/map.module.css";
 import useMapViewport from "./useMapViewport";
+import useSheetDrag from "./useSheetDrag";
 
 const lgas = lagosLgas.flatMap(([name, reference]) => {
   const place = places.places.find((item) => item.name.toLowerCase() === reference.toLowerCase());
@@ -32,20 +33,22 @@ function CommunitySheet({ community, preferences, selected, showAvailableScores,
   onRate?: (community: Community) => void; onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const handleDrag = useSheetDrag(dialog, onClose);
   useEffect(() => { const node = dialog.current; if (node && !node.open) node.showModal(); }, []);
   const shown = showAvailableScores ? preferences.filter((item) => item.enabled && community.scores[item.id] != null).map((item) => item.id) : selected;
   const result = preferenceAggregate(community, shown);
   const saved = Boolean(isBookmarked?.(community.id));
-  return createPortal(<dialog ref={dialog} data-map-sheet className={styles.communitySheet} aria-labelledby="community-sheet-title" onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+  return createPortal(<dialog ref={dialog} data-map-sheet className={styles.communitySheet} aria-labelledby="community-sheet-title" autoFocus onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className={styles.sheetContent}>
-      <span className={styles.sheetHandle} aria-hidden="true" />
+      <span className={styles.sheetHandle} aria-hidden="true" {...handleDrag} />
       <header className={styles.sheetHeader}>
         <div className={styles.sheetIdentity}><h2 id="community-sheet-title">{community.name}</h2><p>{community.area}, {community.state ?? "Lagos"}</p></div>
         <div className={styles.sheetActions}>
           {onBookmark && <button type="button" aria-label={saved ? "Remove bookmark" : "Bookmark community and preferences"} aria-pressed={saved} onClick={() => onBookmark(community)}><svg viewBox="0 0 24 24" width="23" height="23" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z" /></svg></button>}
-          <button type="button" autoFocus aria-label="Close community details" onClick={onClose}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+          <button type="button" aria-label="Close community details" onClick={onClose}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
         </div>
       </header>
+      <div className={styles.sheetBody}>
       {community.provisional && <p className={styles.sheetProvisional}>Provisional research</p>}
       {community.nameProvisional && <p className={styles.sheetProvisional}>Community name is provisional</p>}
       {community.dataKind === "demo" && <p className={styles.sheetProvisional}>Simulated data</p>}
@@ -55,6 +58,7 @@ function CommunitySheet({ community, preferences, selected, showAvailableScores,
       <div className={styles.sheetLinks}>
         {onBookmark && <Link href={`/commi-research?community=${encodeURIComponent(community.id)}`}>Contribute data <span aria-hidden="true"><ArrowUpRight /></span></Link>}
         {(onBookmark || showAvailableScores) && <Link href={`/?feedback_community=${encodeURIComponent(community.name + " · " + community.area + ", " + (community.state ?? "Lagos"))}#feedback`}>Report a problem <span aria-hidden="true"><ArrowUpRight /></span></Link>}
+      </div>
       </div>
     </div>
   </dialog>, document.body);

@@ -11,11 +11,12 @@ import { useEffect, useRef, useState } from "react";
 import useMapPreviewCommunities from "@/components/maps/useMapPreviewCommunities";
 import IncrementalList from "@/components/IncrementalList";
 import ResearchEditor from "@/components/maps/ResearchEditor";
+import ResearchEditorPanel from "@/components/maps/ResearchEditorPanel";
 import ResearchNav from "@/components/maps/ResearchNav";
-import useMapInteraction from "@/components/maps/useMapInteraction";
 import LocationNameForm from "@/components/maps/LocationNameForm";
 import { createClient } from "@/lib/supabase/client";
 import { syncUserData } from "@/components/UserDataSync";
+import { warmBasemap } from "@/lib/basemap-warmup";
 import styles from "./contribute.module.css";
 
 const ResearchMap = dynamic(() => import("@/components/maps/ResearchMap"), { ssr: false, loading: () => <div className={styles.mapLoading}>Loading map…</div> });
@@ -42,8 +43,8 @@ export default function ContributePage() {
   const [locationMessage, setLocationMessage] = useState("");
   const locationRequest = useRef(0);
   const locationTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { mapContainer, active: mapInteractive, setActive: setMapInteractive } = useMapInteraction();
   const editorRef = useRef<HTMLElement>(null);
+  useEffect(() => { warmBasemap(); }, []);
   useEffect(() => { const request = locationRequest; const timeout = locationTimeout; return () => { request.current++; if (timeout.current) clearTimeout(timeout.current); }; }, []);
   const selected = communities.find((item) => item.id === id);
   const available = state ? communities.filter((item) => (item.state ?? "Lagos") === state) : communities;
@@ -58,7 +59,7 @@ export default function ContributePage() {
     Promise.resolve().then(() => { setLocationMessage("Tap Rate my location again to continue your draft."); window.history.replaceState(null, "", window.location.pathname); });
   }, []);
   useEffect(() => {
-    if (editing && (selected || position)) editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (editing && (selected || position)) editorRef.current?.focus({ preventScroll: true });
   }, [editing, selected, position]);
   function selectState(name: string) { locationRequest.current++; setLocating(false); setPosition(null); setAdjustingLocation(false); setLocationMessage(""); setLocationResult(""); setNaming(false); setState(name); setId(""); setQuery(""); setEditing(false); }
   function selectCommunity(communityId: string) { locationRequest.current++; setLocating(false); setPosition(null); setAdjustingLocation(false); setLocationMessage(""); setLocationResult(""); setNaming(false); setId(communityId); setState(communities.find((item) => item.id === communityId)?.state ?? "Lagos"); setQuery(""); setEditing(false); }
@@ -70,7 +71,7 @@ export default function ContributePage() {
       const { data, error } = await createClient().rpc("resolve_location_lga", { p_lat: point[0], p_lng: point[1] }).abortSignal(controller.signal);
       if (error || !data?.[0]?.state || !data?.[0]?.area) throw error ?? new Error("Location not found");
       if (request !== locationRequest.current) return;
-      setPosition(point); setAccuracy(measuredAccuracy); setManualLocation(manual); setAdjustingLocation(false); setLocationState(data[0].state); setLocationLga(data[0].area); setState(""); setId(""); setQuery(""); setNaming(false); setLocationResult(""); setEditing(true); setMapInteractive(true); setLocationMessage("");
+      setPosition(point); setAccuracy(measuredAccuracy); setManualLocation(manual); setAdjustingLocation(false); setLocationState(data[0].state); setLocationLga(data[0].area); setState(""); setId(""); setQuery(""); setNaming(false); setLocationResult(""); setEditing(true); setLocationMessage("");
     } catch {
       if (request === locationRequest.current) setLocationMessage("Could not identify your local government. Check your connection or try again away from a boundary.");
     } finally { window.clearTimeout(timeout); if (request === locationRequest.current) setLocating(false); }
@@ -96,8 +97,7 @@ export default function ContributePage() {
         const point: [number, number] = [coords.latitude, coords.longitude];
         const measured = Number.isFinite(coords.accuracy) && coords.accuracy >= 0 ? coords.accuracy : 100000;
         if (measured > 150) {
-          setPosition(point); setAccuracy(measured); setAdjustingLocation(true); setState(""); setId(""); setQuery(""); setNaming(false); setLocationResult(""); setEditing(false); setLocating(false); setMapInteractive(true); setLocationMessage("Your location is approximate. Move the pin to your area, then confirm.");
-          requestAnimationFrame(() => mapContainer.current?.scrollIntoView({ behavior: "smooth", block: "center" }));
+          setPosition(point); setAccuracy(measured); setAdjustingLocation(true); setState(""); setId(""); setQuery(""); setNaming(false); setLocationResult(""); setEditing(false); setLocating(false); setLocationMessage("Your location is approximate. Move the pin to your area, then confirm.");
           return;
         }
         void confirmPosition(point, measured, false, request);
@@ -106,7 +106,7 @@ export default function ContributePage() {
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 },
     );
   }
-  function openEditor(communityId: string) { setId(communityId); setEditing(true); requestAnimationFrame(() => { editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); editorRef.current?.focus({ preventScroll: true }); }); }
+  function openEditor(communityId: string) { setId(communityId); setEditing(true); }
   async function prepareLocation(scores: Record<string, number>, review: string) {
     if (preparing) return;
     setPreparing(true); setLocationMessage("");
@@ -117,35 +117,33 @@ export default function ContributePage() {
       if (error && error.name !== "AuthSessionMissingError") throw error;
       if (!data.user) { router.push(`/login?next=${encodeURIComponent("/commi-research?resume=location")}`); return; }
       setLocationDraft({ scores, review }); setNaming(true);
-      window.setTimeout(() => document.getElementById("location-name-title")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     } catch { setLocationMessage("Could not check your account. Please try again."); }
     finally { if (timeout) clearTimeout(timeout); setPreparing(false); }
   }
 
-  return <main className={styles.page}>
-    <div className={styles.coverageNotice}>Commi is starting in Southwest Nigeria. More states are coming soon.</div>
-    <header className={styles.header}><Link className={styles.brand} href="/">commi<span>.</span></Link><div className={styles.headerActions}><Link className={`${styles.back} ${styles.desktopNav}`} href="/map/lagos">Explore map <ArrowUpRight /></Link><BackButton /><ResearchNav /></div></header>
+  return <main className={`${styles.page} ${styles.researchFullPage}`}>
+    <link rel="preconnect" href="https://tiles.openfreemap.org" crossOrigin="anonymous" />
+    <div className={styles.researchTopBar}><div className={styles.coverageNotice}>Commi is starting in Southwest Nigeria. More states are coming soon.</div>
+    <header className={styles.header}><Link className={styles.brand} href="/">commi<span>.</span></Link><div className={styles.headerActions}><Link className={`${styles.back} ${styles.desktopNav}`} href="/map/lagos">Explore map <ArrowUpRight /></Link><BackButton /><ResearchNav /></div></header></div>
     <div className={styles.content}>
-      <div className={styles.researchTitleRow}><div className={styles.eyebrow}>COMMI RESEARCH</div><Link className={styles.reviewResearchLink} href="/commi-research/reviews">Review research <ArrowUpRight /></Link></div>
-      <h1>Help us know your area<span>.</span></h1>
       <section className={styles.researchMapSection} aria-label="Choose a community">
+        <div className={styles.researchFloatingControls}>
+        <div className={styles.researchTitleRow}><h1 className={styles.researchTitle}>Commi Research</h1><Link className={styles.reviewResearchLink} href="/commi-research/reviews">Review research <ArrowUpRight /></Link></div>
         {communitiesError && <p role="alert" className={styles.selectedPlace}>{communitiesError}</p>}
-        <div className={styles.locationControls}><button type="button" className={styles.rateAreaButton} onClick={() => { locationRequest.current++; setLocating(false); setPosition(null); setId(""); setAdjustingLocation(false); setEditing(false); setNaming(false); setLocationMessage(""); setLocationResult(""); setChoosingArea(true); setMapInteractive(true); mapContainer.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>Rate an area <span aria-hidden="true"><ArrowUpRight /></span></button><button type="button" className={styles.locateButton} disabled={locating} onClick={locate}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>{locating ? "Finding location…" : "Rate my location"}</button></div>
+        <div className={styles.locationControls}><button type="button" className={styles.rateAreaButton} onClick={() => { locationRequest.current++; setLocating(false); setPosition(null); setId(""); setAdjustingLocation(false); setEditing(false); setNaming(false); setLocationMessage(""); setLocationResult(""); setChoosingArea(true); }}>Rate an area <span aria-hidden="true"><ArrowUpRight /></span></button><button type="button" className={styles.locateButton} disabled={locating} onClick={locate}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></svg>{locating ? "Finding location…" : "Rate my location"}</button></div>
         {locationMessage && <p className={styles.locationMessage} role="status">{locationMessage}</p>}
         {locationResult && <p className={styles.locationMessage} role="status">{locationResult} <Link href="/commi-research/submissions">My research <ArrowUpRight /></Link></p>}
         <div className={styles.searchWrap}><label className={styles.field}>Search communities<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by community or local government" /></label>{query.trim() && <div className={styles.suggestions}><IncrementalList key={query + state} items={options}>{(visible) => visible.map((item) => <button type="button" key={item.id} onClick={() => selectCommunity(item.id)}><strong>{item.name}</strong><span>{item.area}, {item.state ?? "Lagos"}</span></button>)}</IncrementalList>{!options.length && <p>No communities found.</p>}</div>}</div>
         {selected && <p className={styles.selectedPlace}>Selected: <strong>{selected.name} · {selected.area}</strong></p>}
         {choosingArea && !selected && <p className={styles.mapHint} role="status">{state ? "Select a community on the map. Zoom in to see more." : "Select a state on the map to see its communities."}</p>}
-        <div ref={mapContainer} className={styles.mapInteraction}>
-          <div inert={!mapInteractive}><ResearchMap communities={available} state={state} selected={id} position={position} adjusting={adjustingLocation} showCommunityNames={choosingArea} onPositionChange={(point) => { locationRequest.current++; setLocating(false); setPosition(point); }} onState={selectState} onSelect={selectCommunity} onRate={(community) => openEditor(community.id)} /></div>
-          {!mapInteractive && <button type="button" className={styles.mapInteractionOverlay} onClick={() => setMapInteractive(true)}><span>Click to interact with the map</span></button>}
         </div>
+        <div className={styles.mapInteraction}><ResearchMap communities={available} state={state} selected={id} position={position} adjusting={adjustingLocation} showCommunityNames={choosingArea} onPositionChange={(point) => { locationRequest.current++; setLocating(false); setPosition(point); }} onState={selectState} onSelect={selectCommunity} onRate={(community) => openEditor(community.id)} /></div>
         {adjustingLocation && position && <button type="button" className={styles.confirmLocation} disabled={locating} onClick={() => { const request = ++locationRequest.current; void confirmPosition(position, accuracy, true, request); }}>{locating ? "Checking location…" : "Confirm location"}</button>}
         <p className={styles.mapPrivacy}>Your precise location isn’t saved. We store an approximate location when you submit research.</p>
         <p className={styles.mapCredit}>State boundaries: <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener noreferrer">geoBoundaries / GRID3</a> · CC BY 4.0</p>
       </section>
-      {editing && selected && <section ref={editorRef} tabIndex={-1} className={styles.editorSection} aria-label={`Rate ${selected.name}`}><ResearchEditor key={selected.id} community={selected} /></section>}
-      {editing && position && !selected && <section ref={editorRef} tabIndex={-1} className={styles.editorSection} aria-label="Rate your location">
+      {editing && selected && <ResearchEditorPanel title={`Rate ${selected.name}`} panelRef={editorRef} onClose={() => setEditing(false)}><ResearchEditor key={selected.id} community={selected} /></ResearchEditorPanel>}
+      {editing && position && !selected && <ResearchEditorPanel title="Rate your location" panelRef={editorRef} onClose={() => setEditing(false)}>
         <div hidden={naming}><ResearchEditor key="current-location" community={{ id: "current-location", name: "your location", area: "", state: locationState, latitude: position[0], longitude: position[1], status: "draft", scores: {}, source: "", updated: "", dataKind: "research", published: false }} onPrepared={(scores, review) => void prepareLocation(scores, review)} /></div>
         {preparing && <p role="status">Checking your account…</p>}
         {locationMessage && <p className={styles.locationError} role="alert">{locationMessage}</p>}
@@ -155,7 +153,7 @@ export default function ContributePage() {
           window.dispatchEvent(new Event("commi-community-data-changed"));
           setNaming(false); setEditing(false); setLocationDraft(null); setLocationResult(result.submission_status === "approved" ? `${result.community_name}: research published.` : `${result.community_name}: research submitted for review.`);
         }} />}
-      </section>}
+      </ResearchEditorPanel>}
     </div>
   </main>;
 }

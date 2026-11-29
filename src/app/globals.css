@@ -50,6 +50,14 @@ a:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 5px;
 }
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+  textarea,
+  select,
+  [contenteditable="true"] {
+    font-size: max(16px, 1em) !important;
+  }
+}
 ::selection {
   background: #ffd5c8;
   color: #161616;

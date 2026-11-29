@@ -15,7 +15,7 @@ export default function MapSearch({
   onSelect: (view: MapView) => void;
   communities: Community[];
 }) {
-  const [query, setQuery] = useState(location.name);
+  const [query, setQuery] = useState("");
   const [error, setError] = useState("");
 
   function search(event: FormEvent<HTMLFormElement>) {
@@ -41,7 +41,6 @@ export default function MapSearch({
           type="search"
           value={query}
           placeholder={`Search within ${location.name.replace(" State", "")}`}
-          list="map-places"
           required
           maxLength={80}
           aria-describedby="map-search-status"
@@ -50,15 +49,11 @@ export default function MapSearch({
             setError("");
           }}
         />
-        <datalist id="map-places">
-          {[...new Set([location.name, ...(location.slug === "lagos" ? placeSuggestions(query) : []), ...communities.flatMap((item) => [item.name, ...(item.aliases ?? [])]).filter((name) => query.trim() && name.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8)])].map((name) => (
-            <option key={name} value={name} />
-          ))}
-        </datalist>
         <button type="submit" aria-label="Search map">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
         </button>
       </form>
+      {query.trim() && <div className={styles.mapSearchSuggestions}>{[...new Set([...(location.slug === "lagos" ? placeSuggestions(query) : []), ...communities.flatMap((item) => [item.name, ...(item.aliases ?? [])]).filter((name) => name.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8)])].slice(0, 8).map((name) => <button type="button" key={name} onClick={() => { const community = communities.find((item) => [item.name, ...(item.aliases ?? [])].some((alias) => alias.toLowerCase() === name.toLowerCase())); const target = findMapView(name, location) ?? (community ? { name: community.name, center: [community.latitude, community.longitude] as [number, number], zoom: 14 } : undefined); if (target) onSelect(target); }}>{name}</button>)}</div>}
       <p id="map-search-status" className={styles.searchError} role="status">
         {error}
       </p>
