@@ -5,7 +5,7 @@ import styles from "./sources.module.css";
 
 export default function DataSources() {
   return <main className={styles.page}>
-    <header className={styles.header}><Link href="/" className={styles.brand}>commi<span>.</span></Link><div className={styles.headerActions}><BackButton /><ClientNav /></div></header>
+    <header className={styles.header}><Link href="/" className={styles.brand}>commi</Link><div className={styles.headerActions}><BackButton /><ClientNav /></div></header>
     <div className={styles.content}><h1>Data sources</h1>
       <section><h2>Community locations</h2><p>Ogun, Osun, Ondo, Ekiti and Oyo use named settlement points from <a href="https://www.arcgis.com/home/item.html?id=73d8522d1c4d4c75be6c10fa790c685c">GRID3 NGA – Settlement Names</a>, by GRID3 and eHealth Africa, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Commi selects records by state and local government and displays their coordinates as approximate community locations.</p></section>
       <section><h2>Lagos communities</h2><p>Place names are from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, under the Open Database License. Their local government assignments are approximate matches using <a href="https://grid3.org/geospatial-data-nigeria">GRID3</a> operational boundaries.</p></section>

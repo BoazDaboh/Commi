@@ -162,7 +162,7 @@ export default function MapExperience({ location }: { location: MapLocation }) {
       <link rel="preconnect" href="https://tiles.openfreemap.org" crossOrigin="anonymous" />
       <header className={`${styles.header}${choosing ? "" : ` ${styles.fullMapHeader}`}`}>
         <Link href="/" className={styles.brand} aria-label="Commi home">
-          commi<span>.</span>
+          commi
         </Link>
         <div className={styles.headerActions}><Link href="/commi-research" className={styles.headerResearch}>Contribute data <span aria-hidden="true"><ArrowUpRight /></span></Link><ClientNav onCompare={openCompare} onPreferences={() => showPreferences(true)} /></div>
       </header>

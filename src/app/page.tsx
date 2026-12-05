@@ -18,7 +18,7 @@ export default function Home() {
           <div className={styles.heroBox}>
             <header className={styles.header}>
               <a href="#" className={styles.brand} aria-label="Commi home">
-                commi<span>.</span>
+                commi
               </a>
               <nav aria-label="Main navigation">
                 <a href="#about">About</a>
@@ -139,7 +139,7 @@ export default function Home() {
       </main>
       <footer className={styles.footer}>
         <a href="#" className={styles.footerBrand}>
-          commi<span>.</span>
+          commi
         </a>
         <div className={styles.footerLinks}><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/data-sources">Data sources <ArrowUpRight /></a><a href="/admin-login">Admin <ArrowUpRight /></a><a
           href="https://github.com/BoazDaboh/Commi"

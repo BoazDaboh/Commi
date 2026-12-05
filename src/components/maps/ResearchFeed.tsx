@@ -219,7 +219,7 @@ export default function ResearchFeed({ embedded = false }: { embedded?: boolean 
 
   const tabs: { id: Tab; label: string }[] = embedded ? [{ id: "pending", label: "Pending" }, { id: "approved", label: "Approved" }, { id: "nullified", label: "Nullified" }] : [{ id: "all", label: "All" }, { id: "saved", label: "Saved" }];
   return <div className={embedded ? styles.researchFeedEmbedded : styles.page}>
-    {!embedded && <header className={styles.header}><Link className={styles.brand} href="/">commi<span>.</span></Link><div className={styles.headerActions}><Link className={`${styles.back} ${styles.desktopNav}`} href="/commi-research">Research map <ArrowUpRight /></Link><BackButton /><ResearchNav /></div></header>}
+    {!embedded && <header className={styles.header}><Link className={styles.brand} href="/">commi</Link><div className={styles.headerActions}><Link className={`${styles.back} ${styles.desktopNav}`} href="/commi-research">Research map <ArrowUpRight /></Link><BackButton /><ResearchNav /></div></header>}
     <div className={styles.researchFeed}>
       <div className={styles.feedHeading}><h1>Research</h1>{embedded && <button type="button" role="switch" aria-checked={autoApprove} className={styles.autoApprove} disabled={!settingReady || settingBusy} onClick={toggleAutoApprove}>Auto-approve <span aria-hidden="true" /></button>}</div>
       <div className={styles.feedFilters}>

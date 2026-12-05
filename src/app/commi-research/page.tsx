@@ -124,7 +124,7 @@ export default function ContributePage() {
   return <main className={`${styles.page} ${styles.researchFullPage}`}>
     <link rel="preconnect" href="https://tiles.openfreemap.org" crossOrigin="anonymous" />
     <div className={styles.researchTopBar}><div className={styles.coverageNotice}>Commi is starting in Southwest Nigeria. More states are coming soon.</div>
-    <header className={styles.header}><Link className={styles.brand} href="/">commi<span>.</span></Link><div className={styles.headerActions}><Link className={`${styles.back} ${styles.desktopNav}`} href="/map/lagos">Explore map <ArrowUpRight /></Link><BackButton /><ResearchNav /></div></header></div>
+    <header className={styles.header}><Link className={styles.brand} href="/">commi</Link><div className={styles.headerActions}><Link className={`${styles.back} ${styles.desktopNav}`} href="/map/lagos">Explore map <ArrowUpRight /></Link><BackButton /><ResearchNav /></div></header></div>
     <div className={styles.content}>
       <section className={styles.researchMapSection} aria-label="Choose a community">
         <div className={styles.researchFloatingControls}>
