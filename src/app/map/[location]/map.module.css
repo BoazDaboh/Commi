@@ -878,8 +878,10 @@
 .floatingMapControls .topPlaces ol { max-height: min(380px, 35dvh); }
 .floatingSearch { position: relative; margin-top: 8px; }
 .searchToggle { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 10px 14px; border: 0; border-radius: 9px; background: #fff; color: #29231f; font: inherit; font-size: 12px; font-weight: 750; box-shadow: 0 5px 20px #21150e26; }
-.floatingSearch .search { margin-top: 8px; }
-.floatingSearch .search form { box-shadow: 0 5px 20px #21150e26; }
+.floatingSearch .mapSearchControls { align-items: center; width: 100%; padding: 0 4px 0 0; border-radius: 12px; background: #fff; box-shadow: 0 5px 20px #21150e26; }
+.floatingSearch .search form { border-color: transparent; }
+.floatingSearch .stateSelect summary { padding: 0 8px; }
+.searchClose { display: grid; place-items: center; flex: none; width: 36px; height: 42px; border: 0; background: transparent; color: #29231f; }
 .mapSearchSuggestions { position: absolute; z-index: 5; top: 100%; left: 0; right: 0; max-height: min(240px, 30dvh); overflow-y: auto; border-radius: 10px; background: #fff; box-shadow: 0 5px 20px #21150e26; }
 .mapSearchSuggestions button { display: block; width: 100%; padding: 11px 14px; border: 0; background: transparent; color: #29231f; text-align: left; font: inherit; }
 .mapSearchSuggestions button:hover { background: #fff1e9; }
